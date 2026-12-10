@@ -1,0 +1,51 @@
+<%#
+  views/user/gallery.ejs → /galeri ve /galeri/:slug. controller/user.js → gallery
+  Gönderilenler: photos (fotoğraflar), lines (filtre butonları), activeLine (seçili hat veya null)
+
+  Hocanın "galeri basit olmasın, tıklayınca büyüsün" isteği için:
+    - GLightbox (hazır frontend kütüphanesi): fotoğrafa tıklayınca tam ekran açılır,
+      oklarla ileri/geri gidilir. Her <a class="glightbox"> bir galeri öğesidir.
+    - Üstte hat filtresi: her buton /galeri/<hat-slug> adresine gider (slug).
+%>
+<%- include("../partials/head") %>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css">
+<%- include("../partials/navbar") %>
+
+<main class="container py-5">
+  <h1 class="vg-page-title"><%= activeLine ? activeLine.name : "Galeri" %></h1>
+  <p class="text-secondary">Vapurlardan çekilen deniz yüzeyi gözlemleri. Büyütmek için fotoğrafa tıklayın.</p>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="/galeri" class="btn btn-sm <%= !activeLine ? 'vg-btn' : 'btn-outline-secondary' %>">Tümü</a>
+    <% lines.forEach(l => { %>
+      <a href="/galeri/<%= l.url %>" class="btn btn-sm <%= activeLine && activeLine.id === l.id ? 'vg-btn' : 'btn-outline-secondary' %>"><%= l.name %></a>
+    <% }) %>
+  </div>
+
+  <% if (photos.length === 0) { %>
+    <p class="text-secondary">Bu hatta henüz onaylı gözlem yok.</p>
+  <% } %>
+
+  <div class="row g-3">
+    <% photos.forEach(p => { %>
+      <div class="col-6 col-md-4 col-lg-3">
+        <%# data-gallery → aynı gruptaki resimler arasında oklarla geçilir %>
+        <a href="<%= p.path %>" class="glightbox vg-thumb" data-gallery="vapurgoz"
+           data-title="<%= p.title %>" data-description="<%= p.line.name %> · <%= p.createdAt.toLocaleDateString('tr-TR') %>">
+          <img src="<%= p.path %>" alt="<%= p.title %>" loading="lazy">
+          <div class="vg-thumb-caption">
+            <div class="fw-semibold small"><%= p.title %></div>
+            <div class="vg-thumb-line"><%= p.line.name %></div>
+          </div>
+        </a>
+      </div>
+    <% }) %>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>
+<script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script>
+<script>
+  // Sayfadaki tüm class="glightbox" linklerini lightbox'a çevir
+  GLightbox({ selector: ".glightbox", loop: true });
+</script>

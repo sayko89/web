@@ -1,0 +1,39 @@
+<%#
+  views/admin/list-photo.ejs → /admin/list/photo. controller/gallery.js → listPhoto
+  Onay bekleyenler (Gözlemci yüklemeleri) en üstte gelir; "Onayla" butonu → POST /admin/approve/photo
+%>
+<%- include("../partials/admin-top") %>
+<div class="d-flex justify-content-end mb-3">
+  <a href="/admin/add/photo" class="btn vg-btn btn-sm"><i class="bi bi-upload"></i> Fotoğraf yükle</a>
+</div>
+<div class="row g-3">
+  <% data.forEach(p => { %>
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="vg-card overflow-hidden h-100 <%= p.isapproved ? '' : 'border-warning' %>">
+        <img src="<%= p.path %>" alt="<%= p.title %>" class="w-100" style="aspect-ratio: 4/3; object-fit: cover">
+        <div class="p-3">
+          <div class="fw-semibold small"><%= p.title %></div>
+          <div class="small text-secondary"><%= p.line.name %> · <%= p.user.name %> <%= p.user.surname %></div>
+          <div class="small text-secondary"><code><%= p.filename %></code></div>
+          <div class="d-flex gap-2 mt-2">
+            <% if (!p.isapproved) { %>
+              <form method="post" action="/admin/approve/photo">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="id" value="<%= p.id %>">
+                <button class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Onayla</button>
+              </form>
+            <% } else { %>
+              <span class="badge text-bg-success align-self-center">Yayında</span>
+            <% } %>
+            <form method="post" action="/admin/delete/photo" onsubmit="return confirm('Fotoğraf silinsin mi?')">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="id" value="<%= p.id %>">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<%- include("../partials/admin-bottom") %>

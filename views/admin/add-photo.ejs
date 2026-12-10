@@ -1,0 +1,27 @@
+<%#
+  views/admin/add-photo.ejs → /admin/add/photo. controller/gallery.js → get_addPhoto "lines" gönderir.
+  Dosya yükleme formu:
+    enctype="multipart/form-data" → dosyanın sunucuya gitmesi için ŞART
+    name="image"                  → routes/admin.js'teki upload.single("image") ile aynı isim olmalı
+    action="...?_csrf=..."        → multipart formda CSRF token adreste gönderilir (index.js'teki açıklama)
+%>
+<%- include("../partials/admin-top") %>
+<div class="vg-card p-4" style="max-width: 640px">
+  <form method="post" action="/admin/add/photo?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+    <div class="mb-3"><label class="form-label" for="title">Başlık</label><input class="form-control" id="title" name="title" required></div>
+    <div class="mb-3">
+      <label class="form-label" for="lineId">Vapur hattı</label>
+      <select class="form-select" id="lineId" name="lineId" required>
+        <% lines.forEach(l => { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="image">Resim dosyası</label>
+      <input class="form-control" type="file" id="image" name="image" accept="image/*" required>
+      <div class="form-text">Dosya public/images/fotogaleri klasörüne kaydedilir, veritabanına sadece adı ve yolu yazılır.</div>
+    </div>
+    <button class="btn vg-btn"><i class="bi bi-upload"></i> Yükle</button>
+    <a href="/admin/list/photo" class="btn btn-link">Vazgeç</a>
+  </form>
+</div>
+<%- include("../partials/admin-bottom") %>

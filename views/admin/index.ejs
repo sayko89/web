@@ -1,0 +1,30 @@
+<%# views/admin/index.ejs → /admin. controller/admin.js → homePage "stats" gönderir. %>
+<%- include("../partials/admin-top") %>
+<div class="row g-3">
+  <% const cards = [
+       { label: "Haber", value: stats.news, icon: "newspaper", href: "/admin/list/anc" },
+       { label: "Yayındaki fotoğraf", value: stats.photos, icon: "images", href: "/admin/list/photo" },
+       { label: "Onay bekleyen gözlem", value: stats.pending, icon: "hourglass-split", href: "/admin/list/photo" },
+       { label: "Kullanıcı", value: stats.users, icon: "people", href: "/admin/list/users" },
+       { label: "Toplam ziyaretçi", value: stats.visitors, icon: "bar-chart", href: "/admin" },
+       { label: "Şu an online", value: onlineCount, icon: "broadcast", href: "/admin" }
+     ]; %>
+  <% cards.forEach(c => { %>
+    <div class="col-sm-6 col-xl-4">
+      <a href="<%= c.href %>" class="vg-card vg-kpi">
+        <i class="bi bi-<%= c.icon %>"></i>
+        <div><div class="vg-kpi-num"><%= c.value %></div><div class="small text-secondary"><%= c.label %></div></div>
+      </a>
+    </div>
+  <% }) %>
+</div>
+<div class="vg-card p-4 mt-4">
+  <h2 class="h6">Hızlı işlemler</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="/admin/add/anc" class="btn vg-btn btn-sm"><i class="bi bi-plus"></i> Haber ekle</a>
+    <a href="/admin/add/photo" class="btn vg-btn btn-sm"><i class="bi bi-upload"></i> Fotoğraf yükle</a>
+    <a href="/admin/add/menu" class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus"></i> Menü ekle</a>
+    <a href="/admin/add/user" class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-plus"></i> Kullanıcı ekle</a>
+  </div>
+</div>
+<%- include("../partials/admin-bottom") %>

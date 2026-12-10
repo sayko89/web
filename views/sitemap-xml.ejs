@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<%# views/sitemap-xml.ejs → /sitemap.xml. Arama motorları (Google vb.) için. controller/user.js → sitemapXml %>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<% urls.forEach(u => { %>  <url><loc><%= base + u %></loc></url>
+<% }) %></urlset>

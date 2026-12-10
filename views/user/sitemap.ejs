@@ -1,0 +1,36 @@
+<%#
+  views/user/sitemap.ejs → /site-haritasi (Site Map kriteri)
+  controller/user.js → sitemap "tree" gönderir: menüler + altlarına haberler ve vapur hatları.
+  Hiçbir link buraya elle yazılmadı: hepsi veritabanından geliyor (DİNAMİK).
+  İç içe <ul> listeleri CSS ile ağaç görünümüne çevriliyor (public/css/style.css → .vg-tree).
+%>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<main class="container py-5">
+  <h1 class="vg-page-title">Site Haritası</h1>
+  <p class="text-secondary">Sitedeki tüm sayfalar. Yeni bir menü, haber veya vapur hattı eklendiğinde bu harita kendiliğinden güncellenir.
+    Arama motorları için: <a href="/sitemap.xml">sitemap.xml</a></p>
+
+  <div class="vg-tree-wrap">
+    <ul class="vg-tree">
+      <li>
+        <span class="vg-tree-root"><i class="bi bi-house-door"></i> Vapurgöz</span>
+        <ul>
+          <% tree.forEach(node => { %>
+            <li>
+              <a href="<%= node.href %>" class="vg-tree-node"><%= node.title %></a>
+              <% if (node.children.length > 0) { %>
+                <ul>
+                  <% node.children.forEach(child => { %>
+                    <li><a href="<%= child.href %>"><%= child.title %></a></li>
+                  <% }) %>
+                </ul>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</main>
+<%- include("../partials/footer") %>

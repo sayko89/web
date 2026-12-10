@@ -1,0 +1,28 @@
+<%#
+  views/partials/footer.ejs → Sayfa altı. Ziyaretçi sayacı ve online kullanıcı sayısı burada.
+  totalVisitors ve onlineCount → middleware/local.js hesaplar (her istekte veritabanından).
+%>
+<footer class="vg-footer mt-5">
+  <div class="container py-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-6">
+        <div class="fw-semibold">Vapur<b>göz</b></div>
+        <div class="small opacity-75">Her vapur, Marmara'nın gözü.</div>
+        <a class="small link-light" href="/site-haritasi"><i class="bi bi-diagram-3"></i> Site Haritası</a>
+      </div>
+      <div class="col-md-6 d-flex gap-3 justify-content-md-end">
+        <div class="vg-stat" title="IP kontrollü: aynı IP 3 saat içinde tekrar sayılmaz">
+          <i class="bi bi-people"></i>
+          <div><div class="vg-stat-num"><%= locals.totalVisitors || 0 %></div><div class="vg-stat-label">Toplam ziyaretçi</div></div>
+        </div>
+        <div class="vg-stat" title="Son 5 dakika içinde siteyi kullananlar">
+          <span class="vg-dot"></span>
+          <div><div class="vg-stat-num"><%= locals.onlineCount || 0 %></div><div class="vg-stat-label">Şu an online</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

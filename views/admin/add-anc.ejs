@@ -1,0 +1,31 @@
+<%#
+  views/admin/add-anc.ejs → /admin/add/anc (hocanın add-anc.ejs dosyası)
+  name değerleri controller'da req.body ile okunur:
+    name="title"    → req.body.title
+    name="explain"  → req.body.explain   (CKEditor bu textarea'yı editöre çevirir)
+    name="isActive" → req.body.isActive  (işaretlenmezse hiç gönderilmez → false)
+  action yazılmadığı için form bulunduğu adrese (/admin/add/anc) POST eder.
+%>
+<%- include("../partials/admin-top") %>
+<div class="vg-card p-4" style="max-width: 900px">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="mb-3">
+      <label class="form-label" for="title">Başlık</label>
+      <input class="form-control" id="title" name="title" required>
+      <div class="form-text">Haberin adresi (slug) başlıktan otomatik üretilir.</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="editor">Metin</label>
+      <textarea id="editor" name="explain"></textarea>
+    </div>
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="isActive" name="isActive" checked>
+      <label class="form-check-label" for="isActive">Sitede yayınla (aktif)</label>
+    </div>
+    <button class="btn vg-btn">Kaydet</button>
+    <a href="/admin/list/anc" class="btn btn-link">Vazgeç</a>
+  </form>
+</div>
+<%- include("../partials/ckeditor") %>
+<%- include("../partials/admin-bottom") %>

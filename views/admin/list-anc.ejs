@@ -1,0 +1,38 @@
+<%#
+  views/admin/list-anc.ejs → /admin/list/anc. controller/admin.js → listAnc "data" gönderir.
+  Her satırda:
+    Düzelt → GET /admin/edit/anc/<id>
+    Sil    → küçük bir POST formu: gizli id + _csrf → /admin/delete/anc
+  (Silmeyi link yerine form ile yapıyoruz: GET isteği bir şeyi değiştirmemeli + CSRF koruması.)
+%>
+<%- include("../partials/admin-top") %>
+<div class="d-flex justify-content-end mb-3">
+  <a href="/admin/add/anc" class="btn vg-btn btn-sm"><i class="bi bi-plus"></i> Haber ekle</a>
+</div>
+<div class="vg-card table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>#</th><th>Başlık</th><th>Slug (url)</th><th>Yazar</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
+    <tbody>
+      <% data.forEach((item, i) => { %>
+        <tr>
+          <td><%= i + 1 %></td>
+          <td class="fw-semibold"><%= item.title %></td>
+          <td><code class="small"><%= item.url %></code></td>
+          <%# item.user → index.js'teki Anc.belongsTo(Users) ilişkisi sayesinde gelir %>
+          <td><%= item.user ? item.user.name + " " + item.user.surname : "-" %></td>
+          <td><%- item.isactive ? '<span class="badge text-bg-success">Aktif</span>' : '<span class="badge text-bg-secondary">Pasif</span>' %></td>
+          <td class="text-end text-nowrap">
+            <% if (item.isactive) { %><a href="/haber/<%= item.url %>" target="_blank" class="btn btn-sm btn-outline-secondary" title="Sitede gör"><i class="bi bi-eye"></i></a><% } %>
+            <a href="/admin/edit/anc/<%= item.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="/admin/delete/anc" class="d-inline" onsubmit="return confirm('Bu haber silinsin mi?')">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="id" value="<%= item.id %>">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include("../partials/admin-bottom") %>

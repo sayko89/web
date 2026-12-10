@@ -1,0 +1,16 @@
+<%# views/user/page.ejs → /sayfa/:slug. Admin'in menüler kısmından eklediği içerik sayfası (controller/user.js → page). %>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<main class="container py-5" style="max-width: 820px">
+  <h1 class="vg-page-title"><%= page.title %></h1>
+  <article class="vg-article"><%- page.content || "" %></article>
+  <% if (page.children.length > 0) { %>
+    <h2 class="h5 mt-4">Bu bölümdeki sayfalar</h2>
+    <ul>
+      <% page.children.forEach(c => { %>
+        <li><a href="<%= c.link || '/sayfa/' + c.url %>"><%= c.title %></a></li>
+      <% }) %>
+    </ul>
+  <% } %>
+</main>
+<%- include("../partials/footer") %>

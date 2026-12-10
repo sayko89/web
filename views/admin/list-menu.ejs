@@ -1,0 +1,36 @@
+<%#
+  views/admin/list-menu.ejs → /admin/list/menu. controller/menu.js → listMenu
+  data: ana menüler, her birinin "children" dizisinde alt menüleri (Menu.hasMany(Menu, {as:"children"})).
+  Burada yapılan her değişiklik navbar'a, /site-haritasi'na ve /sitemap.xml'e kendiliğinden yansır.
+%>
+<%- include("../partials/admin-top") %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="small text-secondary mb-0">Menüler veritabanından gelir; site menüsü ve site haritası buradan otomatik oluşur.</p>
+  <a href="/admin/add/menu" class="btn vg-btn btn-sm"><i class="bi bi-plus"></i> Menü ekle</a>
+</div>
+<div class="vg-card table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Sıra</th><th>Menü</th><th>Adres</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
+    <tbody>
+      <%# Bir menü satırını yazan küçük fonksiyon: hem ana hem alt menüler için kullanıyoruz %>
+      <% const row = (m, isChild) => { %>
+        <tr>
+          <td><%= m.sort %></td>
+          <td class="<%= isChild ? 'ps-4' : 'fw-semibold' %>"><%= isChild ? "↳ " : "" %><%= m.title %></td>
+          <td><code class="small"><%= m.link || "/sayfa/" + m.url %></code></td>
+          <td><%- m.isactive ? '<span class="badge text-bg-success">Aktif</span>' : '<span class="badge text-bg-secondary">Pasif</span>' %></td>
+          <td class="text-end text-nowrap">
+            <a href="/admin/edit/menu/<%= m.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="/admin/delete/menu" class="d-inline" onsubmit="return confirm('Menü silinsin mi?')">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="id" value="<%= m.id %>">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      <% } %>
+      <% data.forEach(m => { row(m, false); m.children.forEach(c => row(c, true)); }) %>
+    </tbody>
+  </table>
+</div>
+<%- include("../partials/admin-bottom") %>
