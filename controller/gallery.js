@@ -69,7 +69,7 @@ exports.listPhoto = async (req, res, next) => {
   try {
     const data = await Photo.findAll({
       include: [{ model: Line, attributes: ["name"] }, { model: Users, attributes: ["name", "surname"] }],
-      order: [["isapproved", "ASC"], ["createdAt", "DESC"]]
+      order: [["isapproved", "ASC"], ["createdAt", "DESC"], ["id", "DESC"]]
     });
     res.render("admin/list-photo", { title: "Fotoğraflar", contentTitle: "Fotoğraflar", data });
   } catch (err) { next(err); }

@@ -24,9 +24,9 @@ const userCategory = require("../models/usercategory");
 exports.homePage = async (req, res, next) => {
   try {
     const photos = await Photo.findAll({
-      where: { isapproved: true }, include: Line, order: [["createdAt", "DESC"]], limit: 5
+      where: { isapproved: true }, include: Line, order: [["createdAt", "DESC"], ["id", "DESC"]], limit: 5
     });
-    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"]], limit: 4 });
+    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"], ["id", "DESC"]], limit: 4 });
 
     // "Hatların son durumu" panosu: her hat, onaylı fotoğraflarıyla birlikte (association: Line.hasMany(Photo))
     // required: false → fotoğrafı olmayan hat da listede kalsın (LEFT JOIN)
@@ -57,7 +57,7 @@ exports.homePage = async (req, res, next) => {
 // └ CSRF token: form yok
 exports.newsList = async (req, res, next) => {
   try {
-    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"]] });
+    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"], ["id", "DESC"]] });
     res.render("user/news-list", { title: "Haberler", news });
   } catch (err) { next(err); }
 };
@@ -95,7 +95,7 @@ exports.gallery = async (req, res, next) => {
       where.lineId = activeLine.id;
     }
 
-    const photos = await Photo.findAll({ where, include: Line, order: [["createdAt", "DESC"]] });
+    const photos = await Photo.findAll({ where, include: Line, order: [["createdAt", "DESC"], ["id", "DESC"]] });
     res.render("user/gallery", {
       title: activeLine ? activeLine.name + " Galerisi" : "Galeri", photos, lines, activeLine
     });
@@ -125,7 +125,7 @@ exports.page = async (req, res, next) => {
 // Yeni bir menü, haber veya hat eklenince harita KENDİLİĞİNDEN büyür.
 async function buildSitemap() {
   const tree = await getMenuTree();
-  const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"]] });
+  const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"], ["id", "DESC"]] });
   const lines = await Line.findAll({ order: [["name", "ASC"]] });
 
   for (const node of tree) {
@@ -216,7 +216,7 @@ exports.myPhotos = async (req, res, next) => {
     const message = req.session.message;
     delete req.session.message;
     const photos = await Photo.findAll({
-      where: { userId: req.session.userid }, include: Line, order: [["createdAt", "DESC"]]
+      where: { userId: req.session.userid }, include: Line, order: [["createdAt", "DESC"], ["id", "DESC"]]
     });
     res.render("user/observer-list", { title: "Gözlemlerim", photos, message });
   } catch (err) { next(err); }
