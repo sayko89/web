@@ -10,6 +10,8 @@
 // ?url= ile taşır. Giriş yapınca kullanıcı oraya geri gönderilir.
 // ============================================================
 
+// SAVUNMA: "Giriş yapıp yapmadığını nerede kontrol ediyorsun?" → aşağıdaki if satırında.
+//   req.session.isAuth girişte controller/auth.js → postLogin içinde true yapılır.
 module.exports = (req, res, next) => {
   if (!req.session.isAuth) {
     return res.redirect("/auth/login?url=" + req.originalUrl);

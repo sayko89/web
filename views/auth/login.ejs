@@ -23,6 +23,11 @@
         <label class="form-label" for="password">Şifre</label>
         <input type="password" class="form-control" id="password" name="password" required>
       </div>
+      <%# Beni hatırla: işaretlenirse req.body.remember = "on" gelir → controller/auth.js cookie'yi 30 gün yapar %>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+        <label class="form-check-label" for="remember">Beni hatırla</label>
+      </div>
       <button class="btn vg-btn w-100">Giriş yap</button>
     </form>
   </div>

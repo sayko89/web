@@ -49,13 +49,25 @@ exports.postLogin = async (req, res, next) => {
       return res.redirect("/auth/login");
     }
 
-    // 3) Doğruysa oturuma bilgileri yaz. Artık her istekte req.session'dan okunabilir.
+    // 3) BENİ HATIRLA
+    //    İşaretliyse: oturum cookie'si 30 gün yaşar → tarayıcı kapanıp açılsa da giriş açık kalır.
+    //    İşaretli değilse: expires = false → cookie "oturum cookie'si" olur, tarayıcı kapanınca silinir.
+    //    (Checkbox işaretlenmezse formdan hiç gönderilmez → req.body.remember undefined olur.)
+    if (req.body.remember) {
+      req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // 30 gün (ms)
+    } else {
+      req.session.cookie.expires = false;
+    }
+
+    // 4) Doğruysa oturuma bilgileri yaz. Artık her istekte req.session'dan okunabilir.
+    // SAVUNMA: "Kullanıcının giriş yaptığını nerede tutuyorsun?" → bu satırlarda, oturumda (session).
+    //          Kontrolü middleware/isAuth.js yapar (req.session.isAuth), rolü middleware/isAdmin.js kontrol eder.
     req.session.isAuth = true;
     req.session.userid = user.id;
     req.session.fullname = user.name + " " + user.surname;
     req.session.role = user.usercategory.categoryname; // "Admin" veya "Gözlemci"
 
-    // 4) Yönlendir: isAuth bizi bir sayfadan buraya getirdiyse oraya, yoksa role göre
+    // 5) Yönlendir: isAuth bizi bir sayfadan buraya getirdiyse oraya, yoksa role göre
     if (url) return res.redirect(url);
     if (req.session.role === "Admin") return res.redirect("/admin");
     return res.redirect("/");
