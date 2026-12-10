@@ -20,6 +20,8 @@
 //   GET  /gozlem/yukle              → userController.get_upload   [isAuth, isObserver]
 //   POST /gozlem/yukle              → userController.post_upload   [isAuth, isObserver, upload.single("image")]
 //   GET  /gozlemlerim               → userController.myPhotos   [isAuth, isObserver]
+//   GET  /profilim                  → userController.profile   [isAuth, isObserver]
+//   POST /profilim/sifre            → userController.post_changePassword   [isAuth, isObserver]
 // Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
 // ============================================================
 
@@ -46,5 +48,7 @@ router.get("/sitemap.xml", userController.sitemapXml);
 router.get("/gozlem/yukle", isAuth, isObserver, userController.get_upload);
 router.post("/gozlem/yukle", isAuth, isObserver, upload.single("image"), userController.post_upload);
 router.get("/gozlemlerim", isAuth, isObserver, userController.myPhotos);
+router.get("/profilim", isAuth, isObserver, userController.profile);
+router.post("/profilim/sifre", isAuth, isObserver, userController.post_changePassword);
 
 module.exports = router;
