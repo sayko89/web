@@ -14,6 +14,17 @@
 // Bu middleware token'ı res.locals'a koyar → her EJS sayfası "csrfToken" değişkenini görür.
 // Böylece her controller'da render'a ayrıca göndermemize gerek kalmaz.
 // index.js'te app.use(csurf()) satırından SONRA kullanılır (req.csrfToken'ı csurf ekler).
+//
+// SAVUNMA - TOKEN'IN YOLCULUĞU (ör. haber ekleme):
+//   1) ÜRETİLİR   : GET /admin/add/anc → index.js'teki csurf() → bu dosyada req.csrfToken()
+//                   (gizli anahtar oturumda saklanır: req.session.csrfSecret)
+//   2) GÖNDERİLİR : res.locals.csrfToken → views/admin/add-anc.ejs içindeki
+//                   <input type="hidden" name="_csrf" value="...">  (sayfa kaynağında görülebilir)
+//   3) GERİ GELİR : form POST edilince token req.body._csrf olarak sunucuya döner
+//                   (dosya formlarında adresten: req.query._csrf)
+//   4) KONTROL    : csurf, token'ı oturumdaki anahtarla karşılaştırır
+//                   - doğruysa → routes/admin.js → controller (post_addAnc) çalışır
+//                   - yanlış/yoksa → EBADCSRFTOKEN → index.js hata middleware'i → 403 sayfası
 // ============================================================
 
 module.exports = (req, res, next) => {

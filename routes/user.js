@@ -8,6 +8,21 @@
 //   /haber/:slug  → req.params.slug = "kadikoy-hattinda-musilaj-yogunlugu-artti"
 // ============================================================
 
+// SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
+//   GET  /                          → userController.homePage
+//   GET  /haberler                  → userController.newsList
+//   GET  /haber/:slug               → userController.newsDetail
+//   GET  /galeri                    → userController.gallery
+//   GET  /galeri/:slug              → userController.gallery
+//   GET  /sayfa/:slug               → userController.page
+//   GET  /site-haritasi             → userController.sitemap
+//   GET  /sitemap.xml               → userController.sitemapXml
+//   GET  /gozlem/yukle              → userController.get_upload   [isAuth, isObserver]
+//   POST /gozlem/yukle              → userController.post_upload   [isAuth, isObserver, upload.single("image")]
+//   GET  /gozlemlerim               → userController.myPhotos   [isAuth, isObserver]
+// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
+// ============================================================
+
 const express = require("express");
 const router = express.Router();
 

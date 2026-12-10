@@ -2,22 +2,22 @@
   views/partials/footer.ejs → Sayfa altı. Ziyaretçi sayacı ve online kullanıcı sayısı burada.
   totalVisitors ve onlineCount → middleware/local.js hesaplar (her istekte veritabanından).
 %>
-<footer class="vg-footer mt-5">
-  <div class="container py-4">
-    <div class="row g-3 align-items-center">
-      <div class="col-md-6">
-        <div class="fw-semibold">Vapur<b>göz</b></div>
-        <div class="small opacity-75">Her vapur, Marmara'nın gözü.</div>
-        <a class="small link-light" href="/site-haritasi"><i class="bi bi-diagram-3"></i> Site Haritası</a>
+<footer class="vg-footer">
+  <div class="container">
+    <div class="vg-footer-grid">
+      <div>
+        <div class="vg-footer-brand">Vapurgöz</div>
+        <p>Her vapur, Marmara'nın gözü.</p>
+        <a href="/site-haritasi">Site haritası</a>
       </div>
-      <div class="col-md-6 d-flex gap-3 justify-content-md-end">
-        <div class="vg-stat" title="IP kontrollü: aynı IP 3 saat içinde tekrar sayılmaz">
-          <i class="bi bi-people"></i>
-          <div><div class="vg-stat-num"><%= locals.totalVisitors || 0 %></div><div class="vg-stat-label">Toplam ziyaretçi</div></div>
+      <div class="vg-counters">
+        <div title="IP kontrollü: aynı IP 3 saat içinde tekrar sayılmaz">
+          <span class="vg-counter-num"><%= locals.totalVisitors || 0 %></span>
+          <span class="vg-counter-label">toplam ziyaretçi</span>
         </div>
-        <div class="vg-stat" title="Son 5 dakika içinde siteyi kullananlar">
-          <span class="vg-dot"></span>
-          <div><div class="vg-stat-num"><%= locals.onlineCount || 0 %></div><div class="vg-stat-label">Şu an online</div></div>
+        <div title="Son 5 dakika içinde siteyi kullananlar">
+          <span class="vg-counter-num"><span class="vg-dot" aria-hidden="true"></span><%= locals.onlineCount || 0 %></span>
+          <span class="vg-counter-label">şu an sitede</span>
         </div>
       </div>
     </div>

@@ -20,6 +20,10 @@ const slugField = require("../helpers/slugfield");
 // ================= VAPUR HATLARI =================
 
 // GET /admin/list/line → hatları ve her hattın fotoğraf sayısını göster (ekleme formu aynı sayfada)
+// ┌ SAVUNMA: listLine
+// │ Route     : GET /admin/list/line   (routes/admin.js)
+// │ Sonuç     : render → views/admin/list-line.ejs
+// └ CSRF token: ekle ve sil formlarında gizli _csrf
 exports.listLine = async (req, res, next) => {
   try {
     const data = await Line.findAll({ include: { model: Photo, attributes: ["id"] }, order: [["name", "ASC"]] });
@@ -28,6 +32,10 @@ exports.listLine = async (req, res, next) => {
 };
 
 // POST /admin/add/line
+// ┌ SAVUNMA: post_addLine
+// │ Route     : POST /admin/add/line   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/line
+// └ CSRF token: list-line.ejs'teki ekle formunun _csrf'si
 exports.post_addLine = async (req, res, next) => {
   try {
     await Line.create({ name: req.body.name, url: slugField(req.body.name) });
@@ -36,6 +44,10 @@ exports.post_addLine = async (req, res, next) => {
 };
 
 // POST /admin/delete/line → hatta fotoğraf varsa silinmez (RESTRICT ilişkisi)
+// ┌ SAVUNMA: post_deleteLine
+// │ Route     : POST /admin/delete/line   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/line
+// └ CSRF token: list-line.ejs'teki sil formunun _csrf'si
 exports.post_deleteLine = async (req, res, next) => {
   try {
     const line = await Line.findByPk(req.body.id);
@@ -49,6 +61,10 @@ exports.post_deleteLine = async (req, res, next) => {
 // ================= FOTOĞRAFLAR =================
 
 // GET /admin/list/photo → tüm fotoğraflar (onay bekleyenler en üstte)
+// ┌ SAVUNMA: listPhoto
+// │ Route     : GET /admin/list/photo   (routes/admin.js)
+// │ Sonuç     : render → views/admin/list-photo.ejs
+// └ CSRF token: onayla ve sil formlarında gizli _csrf
 exports.listPhoto = async (req, res, next) => {
   try {
     const data = await Photo.findAll({
@@ -60,6 +76,10 @@ exports.listPhoto = async (req, res, next) => {
 };
 
 // GET /admin/add/photo → form; hat seçimi için hatları gönder
+// ┌ SAVUNMA: get_addPhoto
+// │ Route     : GET /admin/add/photo   (routes/admin.js)
+// │ Sonuç     : render → views/admin/add-photo.ejs
+// └ CSRF token: dosya formu: token ADRESTE → action="/admin/add/photo?_csrf=<%= csrfToken %>"
 exports.get_addPhoto = async (req, res, next) => {
   try {
     const lines = await Line.findAll({ order: [["name", "ASC"]] });
@@ -68,6 +88,10 @@ exports.get_addPhoto = async (req, res, next) => {
 };
 
 // POST /admin/add/photo → multer dosyayı kaydetti, biz veritabanına adını ve yolunu yazıyoruz
+// ┌ SAVUNMA: post_addPhoto
+// │ Route     : POST /admin/add/photo  (önce upload.single("image"))   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/photo
+// └ CSRF token: csurf req.query._csrf'yi kontrol eder (multipart olduğu için)
 exports.post_addPhoto = async (req, res, next) => {
   try {
     if (!req.file) return next("Lütfen bir resim seçin.");
@@ -84,6 +108,10 @@ exports.post_addPhoto = async (req, res, next) => {
 };
 
 // POST /admin/approve/photo → gözlemcinin yüklediği fotoğrafı onayla
+// ┌ SAVUNMA: post_approvePhoto
+// │ Route     : POST /admin/approve/photo   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/photo
+// └ CSRF token: list-photo.ejs'teki onayla formunun _csrf'si
 exports.post_approvePhoto = async (req, res, next) => {
   try {
     const photo = await Photo.findByPk(req.body.id);
@@ -93,6 +121,10 @@ exports.post_approvePhoto = async (req, res, next) => {
 };
 
 // POST /admin/delete/photo → hem veritabanı kaydını hem de diskteki dosyayı sil
+// ┌ SAVUNMA: post_deletePhoto
+// │ Route     : POST /admin/delete/photo   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/photo
+// └ CSRF token: list-photo.ejs'teki sil formunun _csrf'si
 exports.post_deletePhoto = async (req, res, next) => {
   try {
     const photo = await Photo.findByPk(req.body.id);

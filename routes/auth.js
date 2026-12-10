@@ -5,6 +5,13 @@
 // buradaki "/login" aslında "/auth/login" adresidir.
 // ============================================================
 
+// SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
+//   GET  /auth/login                → authController.getLogin
+//   POST /auth/login                → authController.postLogin
+//   GET  /auth/logout               → authController.logout
+// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
+// ============================================================
+
 const express = require("express");
 const router = express.Router();
 const authController = require("../controller/auth");

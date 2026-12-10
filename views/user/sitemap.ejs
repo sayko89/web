@@ -6,15 +6,15 @@
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
-<main class="container py-5">
+<main class="container vg-page">
   <h1 class="vg-page-title">Site Haritası</h1>
-  <p class="text-secondary">Sitedeki tüm sayfalar. Yeni bir menü, haber veya vapur hattı eklendiğinde bu harita kendiliğinden güncellenir.
+  <p class="vg-lead">Sitedeki tüm sayfalar. Yeni bir menü, haber veya vapur hattı eklendiğinde bu harita kendiliğinden güncellenir.
     Arama motorları için: <a href="/sitemap.xml">sitemap.xml</a></p>
 
   <div class="vg-tree-wrap">
     <ul class="vg-tree">
       <li>
-        <span class="vg-tree-root"><i class="bi bi-house-door"></i> Vapurgöz</span>
+        <span class="vg-tree-root">Vapurgöz</span>
         <ul>
           <% tree.forEach(node => { %>
             <li>

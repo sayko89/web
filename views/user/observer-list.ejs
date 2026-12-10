@@ -1,10 +1,10 @@
 <%# views/user/observer-list.ejs → /gozlemlerim. Giriş yapan kullanıcının kendi yüklediği fotoğraflar ve onay durumları. %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
-<main class="container py-5">
+<main class="container vg-page">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="vg-page-title mb-0">Gözlemlerim</h1>
-    <a href="/gozlem/yukle" class="btn vg-btn btn-sm"><i class="bi bi-plus"></i> Yeni gözlem</a>
+    <a href="/gozlem/yukle" class="btn vg-btn btn-sm">Yeni gözlem yükle</a>
   </div>
   <% if (message) { %><div class="alert alert-<%= message.class %>"><%= message.text %></div><% } %>
   <% if (photos.length === 0) { %><p class="text-secondary">Henüz gözlem yüklemedin.</p><% } %>

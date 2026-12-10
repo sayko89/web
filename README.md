@@ -127,6 +127,12 @@ Tarayıcı ──► index.js
 | **CSRF** | `csurf` (index.js) + `middleware/csrf.js`; tüm POST formlarında `_csrf` (dosya yükleme formlarında adreste) |
 | **Slugify** | `helpers/slugfield.js`; kullanıcı tarafı linkleri: `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug` |
 
+## Savunma
+
+Hocanın soru tipleri ("şu sayfanın route'unu aç, token nerede, nerede render ediliyor, controller nerede?") için
+hazır cevaplar: **[SAVUNMA.md](SAVUNMA.md)**. Ayrıca her controller fonksiyonunun üstünde route / render / CSRF
+bilgisini veren bir **SAVUNMA** kutusu, her route dosyasının başında da **ADRES HARİTASI** var.
+
 ## Sık karşılaşılan sorunlar
 
 - **`Veri tabanına bağlanılamadı: Access denied`** → `data/config.js` içindeki şifre yanlış.

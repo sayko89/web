@@ -24,6 +24,10 @@ const Visitor = require("../models/visitor");
 const slugField = require("../helpers/slugfield");
 
 // ---------------- ANA SAYFA (istatistikler) ----------------
+// ┌ SAVUNMA: homePage
+// │ Route     : GET /admin   (routes/admin.js)
+// │ Sonuç     : render → views/admin/index.ejs
+// └ CSRF token: form yok, token gerekmez
 exports.homePage = async (req, res, next) => {
   try {
     const stats = {
@@ -40,6 +44,10 @@ exports.homePage = async (req, res, next) => {
 // ================= HABERLER (Duyuru-Haber modülü) =================
 
 // GET /admin/list/anc → tüm haberleri yazarıyla birlikte listele
+// ┌ SAVUNMA: listAnc
+// │ Route     : GET /admin/list/anc   (routes/admin.js)
+// │ Sonuç     : render → views/admin/list-anc.ejs
+// └ CSRF token: her satırdaki SİL formunda gizli _csrf input'u var
 exports.listAnc = async (req, res, next) => {
   try {
     const data = await Anc.findAll({
@@ -51,11 +59,19 @@ exports.listAnc = async (req, res, next) => {
 };
 
 // GET /admin/add/anc → boş form
+// ┌ SAVUNMA: get_addAnc
+// │ Route     : GET /admin/add/anc   (routes/admin.js)
+// │ Sonuç     : render → views/admin/add-anc.ejs
+// └ CSRF token: formdaki <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 exports.get_addAnc = (req, res) => {
   res.render("admin/add-anc", { title: "Haber Ekle", contentTitle: "Haber Ekle" });
 };
 
 // POST /admin/add/anc → formdan geleni kaydet
+// ┌ SAVUNMA: post_addAnc
+// │ Route     : POST /admin/add/anc   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/anc
+// └ CSRF token: csurf (index.js) req.body._csrf'yi kontrol eder, geçerse bu fonksiyon çalışır
 exports.post_addAnc = async (req, res, next) => {
   try {
     await Anc.create({
@@ -70,6 +86,10 @@ exports.post_addAnc = async (req, res, next) => {
 };
 
 // GET /admin/edit/anc/:id → formu eski verilerle doldur
+// ┌ SAVUNMA: get_editAnc
+// │ Route     : GET /admin/edit/anc/:id   (routes/admin.js)
+// │ Sonuç     : render → views/admin/edit-anc.ejs
+// └ CSRF token: formdaki gizli _csrf input'u
 exports.get_editAnc = async (req, res, next) => {
   try {
     const data = await Anc.findByPk(req.params.id); // findByPk = primary key (id) ile bul
@@ -79,6 +99,10 @@ exports.get_editAnc = async (req, res, next) => {
 };
 
 // POST /admin/edit/anc/:id → güncelle
+// ┌ SAVUNMA: post_editAnc
+// │ Route     : POST /admin/edit/anc/:id   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/anc
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editAnc = async (req, res, next) => {
   try {
     const anc = await Anc.findByPk(req.params.id);
@@ -94,6 +118,10 @@ exports.post_editAnc = async (req, res, next) => {
 
 // POST /admin/delete/anc → listedeki sil formundan gizli input ile id gelir
 // (Silme işlemini GET değil POST ile yapıyoruz: hem daha güvenli hem CSRF korumalı.)
+// ┌ SAVUNMA: post_deleteAnc
+// │ Route     : POST /admin/delete/anc   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/anc
+// └ CSRF token: list-anc.ejs'teki sil formunun _csrf'si
 exports.post_deleteAnc = async (req, res, next) => {
   try {
     const anc = await Anc.findByPk(req.body.id);
@@ -105,6 +133,10 @@ exports.post_deleteAnc = async (req, res, next) => {
 // ================= KULLANICILAR (yetkilendirme) =================
 
 // GET /admin/list/users → kullanıcıları rolleriyle listele
+// ┌ SAVUNMA: listUser
+// │ Route     : GET /admin/list/users   (routes/admin.js)
+// │ Sonuç     : render → views/admin/list-user.ejs
+// └ CSRF token: sil formlarında gizli _csrf
 exports.listUser = async (req, res, next) => {
   try {
     const data = await Users.findAll({
@@ -116,6 +148,10 @@ exports.listUser = async (req, res, next) => {
 };
 
 // GET /admin/add/user → form; rol seçimi için rolleri de gönder
+// ┌ SAVUNMA: get_addUser
+// │ Route     : GET /admin/add/user   (routes/admin.js)
+// │ Sonuç     : render → views/admin/add-user.ejs
+// └ CSRF token: formdaki gizli _csrf
 exports.get_addUser = async (req, res, next) => {
   try {
     const message = req.session.message;
@@ -126,6 +162,10 @@ exports.get_addUser = async (req, res, next) => {
 };
 
 // POST /admin/add/user → aynı e-posta yoksa şifreyi hash'leyip kaydet
+// ┌ SAVUNMA: post_addUser
+// │ Route     : POST /admin/add/user   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/users
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_addUser = async (req, res, next) => {
   try {
     const exists = await Users.findOne({ where: { email: req.body.email } });
@@ -145,6 +185,10 @@ exports.post_addUser = async (req, res, next) => {
 };
 
 // POST /admin/delete/user → kullanıcı sil (kendini silemez)
+// ┌ SAVUNMA: post_deleteUser
+// │ Route     : POST /admin/delete/user   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/users
+// └ CSRF token: list-user.ejs'teki sil formunun _csrf'si
 exports.post_deleteUser = async (req, res, next) => {
   try {
     if (Number(req.body.id) === req.session.userid) return res.redirect("/admin/list/users");

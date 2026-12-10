@@ -7,9 +7,9 @@
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
-<main class="container py-5" style="max-width: 440px">
+<main class="container vg-page vg-login">
   <div class="vg-card p-4">
-    <h1 class="h4 mb-1">Giriş Yap</h1>
+    <h1 class="vg-page-title mb-1">Giriş yap</h1>
     <p class="small text-secondary">Admin ve Gözlemci hesapları için.</p>
     <% if (message) { %><div class="alert alert-<%= message.class %> py-2"><%= message.text %></div><% } %>
     <form method="post" action="/auth/login">
@@ -23,7 +23,7 @@
         <label class="form-label" for="password">Şifre</label>
         <input type="password" class="form-control" id="password" name="password" required>
       </div>
-      <button class="btn vg-btn w-100">Giriş</button>
+      <button class="btn vg-btn w-100">Giriş yap</button>
     </form>
   </div>
 </main>

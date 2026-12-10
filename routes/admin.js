@@ -13,6 +13,36 @@
 //   GET  → sayfayı göster      POST → formdan gelen veriyi işle
 // ============================================================
 
+// SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
+// Hepsinden önce: isAuth + isAdmin (aşağıdaki router.use satırı)
+//   GET  /admin                     → adminController.homePage
+//   GET  /admin/list/anc            → adminController.listAnc
+//   GET  /admin/add/anc             → adminController.get_addAnc
+//   POST /admin/add/anc             → adminController.post_addAnc
+//   GET  /admin/edit/anc/:id        → adminController.get_editAnc
+//   POST /admin/edit/anc/:id        → adminController.post_editAnc
+//   POST /admin/delete/anc          → adminController.post_deleteAnc
+//   GET  /admin/list/users          → adminController.listUser
+//   GET  /admin/add/user            → adminController.get_addUser
+//   POST /admin/add/user            → adminController.post_addUser
+//   POST /admin/delete/user         → adminController.post_deleteUser
+//   GET  /admin/list/menu           → menuController.listMenu
+//   GET  /admin/add/menu            → menuController.get_addMenu
+//   POST /admin/add/menu            → menuController.post_addMenu
+//   GET  /admin/edit/menu/:id       → menuController.get_editMenu
+//   POST /admin/edit/menu/:id       → menuController.post_editMenu
+//   POST /admin/delete/menu         → menuController.post_deleteMenu
+//   GET  /admin/list/line           → galleryController.listLine
+//   POST /admin/add/line            → galleryController.post_addLine
+//   POST /admin/delete/line         → galleryController.post_deleteLine
+//   GET  /admin/list/photo          → galleryController.listPhoto
+//   GET  /admin/add/photo           → galleryController.get_addPhoto
+//   POST /admin/add/photo           → galleryController.post_addPhoto   [upload.single("image")]
+//   POST /admin/approve/photo       → galleryController.post_approvePhoto
+//   POST /admin/delete/photo        → galleryController.post_deletePhoto
+// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
+// ============================================================
+
 const express = require("express");
 const router = express.Router();
 
