@@ -52,7 +52,7 @@ exports.listAnc = async (req, res, next) => {
   try {
     const data = await Anc.findAll({
       include: { model: Users, attributes: ["name", "surname"] }, // JOIN users
-      order: [["createdAt", "DESC"]] // en yeni en üstte
+      order: [["createdAt", "DESC"], ["id", "DESC"]] // en yeni en üstte
     });
     res.render("admin/list-anc", { title: "Haberler", contentTitle: "Haberler", data });
   } catch (err) { next(err); }
