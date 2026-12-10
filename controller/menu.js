@@ -13,6 +13,10 @@ const Menu = require("../models/menu");
 const slugField = require("../helpers/slugfield");
 
 // GET /admin/list/menu → ana menüleri alt menüleriyle listele
+// ┌ SAVUNMA: listMenu
+// │ Route     : GET /admin/list/menu   (routes/admin.js)
+// │ Sonuç     : render → views/admin/list-menu.ejs
+// └ CSRF token: sil formlarında gizli _csrf
 exports.listMenu = async (req, res, next) => {
   try {
     const data = await Menu.findAll({
@@ -25,6 +29,10 @@ exports.listMenu = async (req, res, next) => {
 };
 
 // GET /admin/add/menu → form; "üst menü" seçimi için ana menüleri gönder
+// ┌ SAVUNMA: get_addMenu
+// │ Route     : GET /admin/add/menu   (routes/admin.js)
+// │ Sonuç     : render → views/admin/add-menu.ejs
+// └ CSRF token: formdaki gizli _csrf
 exports.get_addMenu = async (req, res, next) => {
   try {
     const parents = await Menu.findAll({ where: { parentId: null }, order: [["sort", "ASC"]] });
@@ -33,6 +41,10 @@ exports.get_addMenu = async (req, res, next) => {
 };
 
 // POST /admin/add/menu
+// ┌ SAVUNMA: post_addMenu
+// │ Route     : POST /admin/add/menu   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/menu
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_addMenu = async (req, res, next) => {
   try {
     await Menu.create({
@@ -49,6 +61,10 @@ exports.post_addMenu = async (req, res, next) => {
 };
 
 // GET /admin/edit/menu/:id
+// ┌ SAVUNMA: get_editMenu
+// │ Route     : GET /admin/edit/menu/:id   (routes/admin.js)
+// │ Sonuç     : render → views/admin/edit-menu.ejs
+// └ CSRF token: formdaki gizli _csrf
 exports.get_editMenu = async (req, res, next) => {
   try {
     const data = await Menu.findByPk(req.params.id);
@@ -59,6 +75,10 @@ exports.get_editMenu = async (req, res, next) => {
 };
 
 // POST /admin/edit/menu/:id
+// ┌ SAVUNMA: post_editMenu
+// │ Route     : POST /admin/edit/menu/:id   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/menu
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editMenu = async (req, res, next) => {
   try {
     const menu = await Menu.findByPk(req.params.id);
@@ -77,6 +97,10 @@ exports.post_editMenu = async (req, res, next) => {
 };
 
 // POST /admin/delete/menu → alt menüleri varsa önce onları ana menüye çevir, sonra sil
+// ┌ SAVUNMA: post_deleteMenu
+// │ Route     : POST /admin/delete/menu   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/menu
+// └ CSRF token: list-menu.ejs'teki sil formunun _csrf'si
 exports.post_deleteMenu = async (req, res, next) => {
   try {
     const menu = await Menu.findByPk(req.body.id);

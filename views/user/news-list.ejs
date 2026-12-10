@@ -1,20 +1,21 @@
 <%# views/user/news-list.ejs → /haberler. controller/user.js → newsList "news" dizisini gönderir. %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
-<main class="container py-5">
+<main class="container vg-page">
   <h1 class="vg-page-title">Haberler</h1>
-  <div class="row g-3">
-    <% if (news.length === 0) { %><p class="text-secondary">Henüz haber yok.</p><% } %>
+  <p class="vg-lead">Deniz durumu bültenleri, uyarılar ve etkinlikler.</p>
+  <% if (news.length === 0) { %><p class="text-secondary">Henüz yayınlanmış haber yok.</p><% } %>
+  <ul class="vg-log vg-log-lg">
     <% news.forEach(n => { %>
-      <div class="col-md-6">
-        <a href="/haber/<%= n.url %>" class="vg-news-card h-100">
-          <div class="vg-news-date"><%= n.createdAt.toLocaleDateString("tr-TR") %></div>
-          <div class="vg-news-title"><%= n.title %></div>
-          <%# HTML etiketlerini temizleyip ilk 140 karakteri özet olarak göster %>
-          <div class="small text-secondary mt-1"><%= n.exp.replace(/<[^>]+>/g, "").slice(0, 140) %>…</div>
-        </a>
-      </div>
+      <li>
+        <time><%= n.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" }) %></time>
+        <div>
+          <a href="/haber/<%= n.url %>"><%= n.title %></a>
+          <%# HTML etiketlerini temizleyip ilk 160 karakteri özet olarak göster %>
+          <p><%= n.exp.replace(/<[^>]+>/g, "").slice(0, 160) %></p>
+        </div>
+      </li>
     <% }) %>
-  </div>
+  </ul>
 </main>
 <%- include("../partials/footer") %>

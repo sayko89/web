@@ -9,6 +9,17 @@
 //   hiçbir route eşleşmezse → 404 middleware'i
 //   bir yerde hata olursa  → hata middleware'i
 // Middleware'lerin SIRASI ÖNEMLİDİR: app.use ile hangi sırada eklendiyse o sırada çalışırlar.
+//
+// MİMARİ: MVC (Model - View - Controller)
+//   Model      → models/      tablolar ve veriye erişim      (Sequelize)
+//   View       → views/       kullanıcının gördüğü sayfalar  (EJS)
+//   Controller → controller/  isteği işler, model'den veri alır, view'a gönderir
+//   + routes/  → hangi adresin hangi controller fonksiyonuna gideceğini söyler
+//
+// SAVUNMA: "Şu sayfanın route'unu aç" sorusu için:
+//   1) Adresin başına bak: /admin/... → routes/admin.js, /auth/... → routes/auth.js, diğerleri → routes/user.js
+//   2) O dosyada adresin satırını bul → yanında hangi controller fonksiyonu yazıyor
+//   3) Controller'da o fonksiyonun üstündeki "SAVUNMA" kutusu: route, render edilen view, CSRF token'ının yeri
 // ============================================================
 
 // ---------------- 1) PAKETLER VE DOSYALAR ----------------
@@ -98,11 +109,22 @@ app.use((err, req, res, next) => {
   });
 });
 
-// ---------------- 7) TABLO İLİŞKİLERİ (hocanın index.js'indeki gibi) ----------------
-// hasMany  → "bir"   tarafı: bir rolün çok kullanıcısı var
+// ---------------- 7) TABLO İLİŞKİLERİ = SEQUELIZE ASSOCIATION (hocanın index.js'indeki gibi) ----------------
+// hasMany   → "bir"  tarafı: bir rolün çok kullanıcısı var
 // belongsTo → "çok"  tarafı: her kullanıcı bir role ait
 // Sequelize "çok" tarafın tablosuna yabancı anahtar (foreign key) kolonu ekler.
 // onDelete: "RESTRICT" → bağlı kaydı olan satır silinemez (ör. haberi olan kullanıcı)
+//
+// SAVUNMA: "Association'ı nerede kullandın?" → ilişki burada TANIMLANIR, controller'da
+// "include" ile KULLANILIR. include = SQL'deki JOIN: iki tabloyu tek sorguda birleştirir.
+//   controller/admin.js   → listAnc    : Anc.findAll({ include: Users })        → haberin yazarı
+//   controller/admin.js   → listUser   : Users.findAll({ include: userCategory })→ kullanıcının rolü
+//   controller/auth.js    → postLogin  : Users.findOne({ include: userCategory })→ girişte rol
+//   controller/gallery.js → listLine   : Line.findAll({ include: Photo })        → hattaki foto sayısı
+//   controller/gallery.js → listPhoto  : Photo.findAll({ include: [Line, Users] })
+//   controller/user.js    → gallery    : Photo.findAll({ include: Line })        → fotonun hattı
+//   helpers/menuTree.js   → getMenuTree: Menu.findAll({ include: { model: Menu, as: "children" } })
+// EJS'te ilişkili veri nokta ile okunur: item.user.name, p.line.name, item.usercategory.categoryname
 
 // Rol 1 — N Kullanıcı   → users.usercategoryId
 userCategory.hasMany(Users, { foreignKey: { allowNull: false }, onDelete: "RESTRICT" });

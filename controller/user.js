@@ -14,19 +14,44 @@ const { getMenuTree } = require("../helpers/menuTree");
 
 // ---------------- ANA SAYFA ----------------
 // GET /  → slider için son fotoğraflar + son 3 haber
+// ┌ SAVUNMA: homePage
+// │ Route     : GET /   (routes/user.js)
+// │ Sonuç     : render → views/user/index.ejs
+// └ CSRF token: form yok
 exports.homePage = async (req, res, next) => {
   try {
     const photos = await Photo.findAll({
       where: { isapproved: true }, include: Line, order: [["createdAt", "DESC"]], limit: 5
     });
-    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"]], limit: 3 });
-    const lines = await Line.findAll({ order: [["name", "ASC"]] });
+    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"]], limit: 4 });
+
+    // "Hatların son durumu" panosu: her hat, onaylı fotoğraflarıyla birlikte (association: Line.hasMany(Photo))
+    // required: false → fotoğrafı olmayan hat da listede kalsın (LEFT JOIN)
+    const lineRows = await Line.findAll({
+      include: { model: Photo, where: { isapproved: true }, required: false, attributes: ["createdAt"] },
+      order: [["name", "ASC"]]
+    });
+    // Her hat için gözlem sayısı ve en son gözlem tarihi hesapla
+    const lines = lineRows.map(l => {
+      const dates = l.photos.map(p => new Date(p.createdAt).getTime());
+      return {
+        name: l.name,
+        url: l.url,
+        count: l.photos.length,
+        last: dates.length ? new Date(Math.max(...dates)) : null
+      };
+    });
+
     res.render("user/index", { title: "Vapurgöz", photos, news, lines });
   } catch (err) { next(err); }
 };
 
 // ---------------- HABERLER ----------------
 // GET /haberler → sadece aktif (isactive = true) haberler
+// ┌ SAVUNMA: newsList
+// │ Route     : GET /haberler   (routes/user.js)
+// │ Sonuç     : render → views/user/news-list.ejs
+// └ CSRF token: form yok
 exports.newsList = async (req, res, next) => {
   try {
     const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"]] });
@@ -36,6 +61,10 @@ exports.newsList = async (req, res, next) => {
 
 // GET /haber/:slug → slug'a göre tek haber
 // Hocanın user.js'indeki viewAnc ile aynı mantık: url kolonunda slug aranır.
+// ┌ SAVUNMA: newsDetail
+// │ Route     : GET /haber/:slug   (routes/user.js)
+// │ Sonuç     : render → views/user/news-detail.ejs
+// └ CSRF token: form yok
 exports.newsDetail = async (req, res, next) => {
   try {
     const anc = await Anc.findOne({ where: { url: req.params.slug, isactive: true } });
@@ -47,6 +76,10 @@ exports.newsDetail = async (req, res, next) => {
 // ---------------- GALERİ ----------------
 // GET /galeri        → tüm onaylı fotoğraflar
 // GET /galeri/:slug  → sadece o hattın fotoğrafları
+// ┌ SAVUNMA: gallery
+// │ Route     : GET /galeri  ve  GET /galeri/:slug   (routes/user.js)
+// │ Sonuç     : render → views/user/gallery.ejs
+// └ CSRF token: form yok
 exports.gallery = async (req, res, next) => {
   try {
     const lines = await Line.findAll({ order: [["name", "ASC"]] });
@@ -68,6 +101,10 @@ exports.gallery = async (req, res, next) => {
 
 // ---------------- MENÜ İÇERİK SAYFALARI ----------------
 // GET /sayfa/:slug → admin'in menüler kısmından eklediği içerik sayfası
+// ┌ SAVUNMA: page
+// │ Route     : GET /sayfa/:slug   (routes/user.js)
+// │ Sonuç     : render → views/user/page.ejs
+// └ CSRF token: form yok
 exports.page = async (req, res, next) => {
   try {
     const page = await Menu.findOne({
@@ -100,6 +137,10 @@ async function buildSitemap() {
 }
 
 // GET /site-haritasi → ağaç olarak HTML sayfa
+// ┌ SAVUNMA: sitemap
+// │ Route     : GET /site-haritasi   (routes/user.js)
+// │ Sonuç     : render → views/user/sitemap.ejs
+// └ CSRF token: form yok
 exports.sitemap = async (req, res, next) => {
   try {
     const tree = await buildSitemap();
@@ -108,6 +149,10 @@ exports.sitemap = async (req, res, next) => {
 };
 
 // GET /sitemap.xml → arama motorları için XML (aynı veriden üretilir)
+// ┌ SAVUNMA: sitemapXml
+// │ Route     : GET /sitemap.xml   (routes/user.js)
+// │ Sonuç     : render → views/sitemap-xml.ejs (XML olarak)
+// └ CSRF token: form yok
 exports.sitemapXml = async (req, res, next) => {
   try {
     const tree = await buildSitemap();
@@ -126,6 +171,10 @@ exports.sitemapXml = async (req, res, next) => {
 // ================= GÖZLEMCİ SAYFALARI (giriş yapınca açılan ekstra menüler) =================
 
 // GET /gozlem/yukle → fotoğraf yükleme formu
+// ┌ SAVUNMA: get_upload
+// │ Route     : GET /gozlem/yukle  (isAuth + isObserver)   (routes/user.js)
+// │ Sonuç     : render → views/user/observer-upload.ejs
+// └ CSRF token: dosya formu: token ADRESTE → action="/gozlem/yukle?_csrf=<%= csrfToken %>"
 exports.get_upload = async (req, res, next) => {
   try {
     const lines = await Line.findAll({ order: [["name", "ASC"]] });
@@ -134,6 +183,10 @@ exports.get_upload = async (req, res, next) => {
 };
 
 // POST /gozlem/yukle → multer dosyayı kaydetti; gözlem ONAYSIZ kaydedilir, admin onaylayınca yayınlanır
+// ┌ SAVUNMA: post_upload
+// │ Route     : POST /gozlem/yukle  (isAuth + isObserver + upload.single("image"))   (routes/user.js)
+// │ Sonuç     : redirect → /gozlemlerim
+// └ CSRF token: csurf req.query._csrf'yi kontrol eder
 exports.post_upload = async (req, res, next) => {
   try {
     if (!req.file) return next("Lütfen bir resim seçin.");
@@ -151,6 +204,10 @@ exports.post_upload = async (req, res, next) => {
 };
 
 // GET /gozlemlerim → giriş yapan kullanıcının kendi yüklediği fotoğraflar
+// ┌ SAVUNMA: myPhotos
+// │ Route     : GET /gozlemlerim  (isAuth + isObserver)   (routes/user.js)
+// │ Sonuç     : render → views/user/observer-list.ejs
+// └ CSRF token: form yok
 exports.myPhotos = async (req, res, next) => {
   try {
     const message = req.session.message;
