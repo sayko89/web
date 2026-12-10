@@ -1,6 +1,8 @@
 <%#
   views/user/gallery.ejs → /galeri ve /galeri/:slug. controller/user.js → gallery
   Gönderilenler: photos (fotoğraflar), lines (filtre), activeLine (seçili hat veya null)
+  SAVUNMA - veri akışı: controller/user.js → gallery → Photo.findAll({ where: { isapproved: true, lineId? }, include: Line })
+            → res.render("user/gallery", { photos, lines, activeLine }) → aşağıda photos.forEach ile her resim bir <a class="glightbox">
 
   Hocanın "galeri basit olmasın, tıklayınca büyüsün" isteği için:
     - GLightbox (hazır frontend kütüphanesi): fotoğrafa tıklayınca tam ekran açılır,

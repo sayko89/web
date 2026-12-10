@@ -27,6 +27,12 @@ cd web
 npm install
 ```
 
+**MySQL Workbench bağlantısı (hocanın önemli dediği kısım):**
+Workbench'i aç → `+` ile yeni bağlantı → Connection Name: `vapurgoz`, Hostname: `127.0.0.1`, Port: `3306`,
+Username: `root` → **Password: "Store in Vault..."** butonuna bas ve root şifreni bir kez buraya kaydet.
+Böylece Workbench her açılışta şifre sormaz, şifreni de unutmazsın. **Test Connection** ile dene.
+Sunumda tabloları ve ilişkileri (Foreign Keys sekmesi) buradan gösterebilirsin.
+
 4) `data/config.js` dosyasını aç, `password` satırına kendi MySQL root şifreni yaz.
 
 5) Çalıştır:
@@ -35,7 +41,7 @@ npm install
 npm start
 ```
 
-Terminalde `Veri Tabanına Bağlandı` ve `Sunucu çalışıyor → http://localhost:3000` yazısını görünce tarayıcıdan aç.
+Proje sadece **lokalde** çalışır, deploy gerekmez (hocanın istediği gibi). Terminalde `Veri Tabanına Bağlandı` ve `Sunucu çalışıyor → http://localhost:3000` yazısını görünce tarayıcıdan aç.
 İlk çalıştırmada tablolar otomatik oluşur ve örnek veriler eklenir.
 
 | Rol | E-posta | Şifre |

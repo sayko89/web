@@ -142,7 +142,53 @@ böylece her controller'da tek tek göndermemize gerek kalmıyor.
 
 ---
 
-## 6. Çalışma yöntemi
+## 6. Hocanın derste özellikle söyledikleri (25 Kasım ses kayıtları)
+
+> "Nasıl oluyor, nereden gönderiyorsun, frontend'de nerede yazdın, kullanıcı giriş yaptı mı yapmadı nerede kontrol
+> ediyorsun, hangi satırda yetkilendirme yapıyorsun... Ezbere istemiyoruz, anlayarak yapın."
+
+**"Kullanıcının giriş yaptığını nerede kontrol ediyorsun?"**
+`middleware/isAuth.js` içindeki `if (!req.session.isAuth)` satırında. `isAuth` girişte `controller/auth.js → postLogin`
+içinde `req.session.isAuth = true` ile yazılıyor.
+
+**"Hangi satırda yetkilendirme yapıyorsun?"**
+`middleware/isAdmin.js` içindeki `if (req.session.role !== "Admin")` satırında. Bu middleware `routes/admin.js`'in başındaki
+`router.use(isAuth, isAdmin)` ile tüm admin adreslerine bağlı. Gözlemci sayfaları için `middleware/isObserver.js`,
+menülerde gösterme/gizleme için `views/partials/navbar.ejs` içindeki `if (role === ...)`.
+
+**"En az 3 rol" — hangileri?**
+1. **Ziyaretçi:** giriş yapmamış; haberler, galeri, site haritası.
+2. **Gözlemci (şifreyle giren kullanıcı):** giriş yapınca kullanıcı tarafında *Gözlem yükle* ve *Gözlemlerim* açılır.
+3. **Admin:** admin paneli; haber, fotoğraf, hat, menü ve kullanıcı yönetimi, rol atama.
+Roller `usercategories` tablosunda; kullanıcıya `usercategoryId` ile bağlı (association).
+
+**"Beni hatırla nasıl çalışıyor?"**
+`views/auth/login.ejs`'teki `name="remember"` checkbox'ı. İşaretliyse `controller/auth.js → postLogin` oturum cookie'sinin
+ömrünü 30 gün yapıyor (`req.session.cookie.maxAge`). İşaretli değilse `expires = false` ile tarayıcı kapanınca silinen
+oturum cookie'si oluyor.
+
+**"Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"**
+Gönderim: `controller/user.js → homePage` içinde `Photo.findAll(...)` ile son 5 onaylı fotoğraf alınıyor, `res.render("user/index", { photos })`.
+Alım: `views/user/index.ejs` içinde `photos.forEach` ile her fotoğraf bir `carousel-item` oluyor; `p.path` resmin yolu,
+`p.line.name` ilişkiden gelen hat adı. Slider'ın kendisi Bootstrap carousel (hazır bileşen; hoca bunun iç işleyişini sormuyor).
+
+**"Resmi nereye yüklüyorsun, link mi kullanıyorsun?"**
+Link yok. Admin panelinde *Fotoğraflar → Fotoğraf yükle* (`views/admin/add-photo.ejs`). `helpers/upload.js` (multer) dosyayı
+`public/images/fotogaleri/` klasörüne kaydediyor, veritabanına sadece adı ve yolu yazılıyor. Silerken hem kayıt hem dosya
+siliniyor (`controller/gallery.js → post_deletePhoto`, `fs.unlink`).
+
+**"Foreign key'de RESTRICT, CASCADE, SET NULL farkı?"** (Workbench'te *Foreign Keys* sekmesi)
+- RESTRICT / NO ACTION: bağlı kayıt varsa silme reddedilir (bizim seçimimiz: haberi olan kullanıcı silinemez).
+- CASCADE: ana kayıt silinince bağlı kayıtlar da silinir.
+- SET NULL: ana kayıt silinince bağlı kayıtların yabancı anahtarı NULL olur.
+Kodda: `index.js` → `onDelete: "RESTRICT", onUpdate: "RESTRICT"`. users → ancs ilişkisi: `ancs.userId` kolonu.
+
+**"Deploy ettin mi?"**
+Gerek yok; hoca lokalde çalışmasını istiyor. `npm start` → `nodemon index.js` → http://localhost:3000.
+
+---
+
+## 7. Çalışma yöntemi
 1. Her gün 3 rastgele sayfa seç, yukarıdaki 4 adımı (Route → Controller → View → Token) **sesli** anlat.
 2. Bir arkadaşına ya da Claude'a "bu satır ne yapıyor, silinse ne olur?" diye rastgele satır sordur.
 3. Sunumda ilgili dosyayı VS Code'da açarken **Cmd + P** ile dosya adını yaz, **Cmd + Shift + O** ile fonksiyona atla.

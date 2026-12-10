@@ -114,6 +114,13 @@ app.use((err, req, res, next) => {
 // belongsTo → "çok"  tarafı: her kullanıcı bir role ait
 // Sequelize "çok" tarafın tablosuna yabancı anahtar (foreign key) kolonu ekler.
 // onDelete: "RESTRICT" → bağlı kaydı olan satır silinemez (ör. haberi olan kullanıcı)
+// onUpdate: "RESTRICT" → bağlı kaydı olan satırın id'si değiştirilemez (hocanın projesindeki gibi)
+//
+// SAVUNMA - Foreign key seçenekleri (MySQL Workbench'te tabloyu açıp "Foreign Keys" sekmesinde görünür):
+//   RESTRICT / NO ACTION → bağlı kayıt varsa silme/güncelleme REDDEDİLİR   (bizim seçimimiz)
+//   CASCADE              → kullanıcı silinince onun haberleri de SİLİNİR (zincirleme)
+//   SET NULL             → kullanıcı silinince haberlerin userId'si NULL olur (kolon allowNull olmalı)
+// Neden RESTRICT? Bir kullanıcıyı silince yazdığı haberlerin ve fotoğrafların yanlışlıkla gitmemesi için.
 //
 // SAVUNMA: "Association'ı nerede kullandın?" → ilişki burada TANIMLANIR, controller'da
 // "include" ile KULLANILIR. include = SQL'deki JOIN: iki tabloyu tek sorguda birleştirir.
@@ -127,19 +134,19 @@ app.use((err, req, res, next) => {
 // EJS'te ilişkili veri nokta ile okunur: item.user.name, p.line.name, item.usercategory.categoryname
 
 // Rol 1 — N Kullanıcı   → users.usercategoryId
-userCategory.hasMany(Users, { foreignKey: { allowNull: false }, onDelete: "RESTRICT" });
+userCategory.hasMany(Users, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Users.belongsTo(userCategory);
 
 // Kullanıcı 1 — N Haber → ancs.userId
-Users.hasMany(Anc, { foreignKey: { allowNull: false }, onDelete: "RESTRICT" });
+Users.hasMany(Anc, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Anc.belongsTo(Users);
 
 // Hat 1 — N Fotoğraf    → photos.lineId
-Line.hasMany(Photo, { foreignKey: { allowNull: false }, onDelete: "RESTRICT" });
+Line.hasMany(Photo, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Photo.belongsTo(Line);
 
 // Kullanıcı 1 — N Fotoğraf → photos.userId
-Users.hasMany(Photo, { foreignKey: { allowNull: false }, onDelete: "RESTRICT" });
+Users.hasMany(Photo, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Photo.belongsTo(Users);
 
 // Menü 1 — N Alt Menü (tablo kendisiyle ilişkili) → menus.parentId
