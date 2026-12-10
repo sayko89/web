@@ -1,0 +1,26 @@
+<%#
+  views/admin/add-user.ejs → /admin/add/user. controller/admin.js → get_addUser "category" (roller) gönderir.
+  <select name="category"> → req.body.category → users.usercategoryId olarak kaydedilir.
+%>
+<%- include("../partials/admin-top") %>
+<div class="vg-card p-4" style="max-width: 640px">
+  <% if (message) { %><div class="alert alert-<%= message.class %>"><%= message.text %></div><% } %>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="name">Ad</label><input class="form-control" id="name" name="name" required></div>
+      <div class="col-md-6"><label class="form-label" for="surname">Soyad</label><input class="form-control" id="surname" name="surname" required></div>
+      <div class="col-12"><label class="form-label" for="email">E-posta</label><input type="email" class="form-control" id="email" name="email" required></div>
+      <div class="col-md-6"><label class="form-label" for="password">Şifre</label><input type="password" class="form-control" id="password" name="password" minlength="6" required></div>
+      <div class="col-md-6">
+        <label class="form-label" for="category">Rol</label>
+        <select class="form-select" id="category" name="category">
+          <% category.forEach(c => { %><option value="<%= c.id %>"><%= c.categoryname %></option><% }) %>
+        </select>
+      </div>
+    </div>
+    <button class="btn vg-btn mt-3">Kaydet</button>
+    <a href="/admin/list/users" class="btn btn-link mt-3">Vazgeç</a>
+  </form>
+</div>
+<%- include("../partials/admin-bottom") %>

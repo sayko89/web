@@ -1,0 +1,11 @@
+<%#
+  views/partials/ckeditor.ejs → Zengin metin editörü (hocanın add-anc.ejs'teki CKEditor kodunun aynısı).
+  id="editor" olan <textarea>'yı kalın/italik/liste yapılabilen bir editöre çevirir.
+  Editörün ürettiği HTML, form gönderilince textarea'nın name'i ile (ör. req.body.explain) sunucuya gider.
+%>
+<script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
+<script>
+  ClassicEditor
+    .create(document.querySelector("#editor"))
+    .catch(error => console.error(error));
+</script>

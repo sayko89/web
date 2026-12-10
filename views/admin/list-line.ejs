@@ -1,0 +1,42 @@
+<%#
+  views/admin/list-line.ejs → /admin/list/line. controller/gallery.js → listLine
+  item.photos → Line.hasMany(Photo) ilişkisi; .length ile hattaki fotoğraf sayısı
+  Yeni hat ekleme formu da bu sayfada (POST /admin/add/line).
+%>
+<%- include("../partials/admin-top") %>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="vg-card table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Hat</th><th>Slug</th><th>Fotoğraf</th><th class="text-end">İşlem</th></tr></thead>
+        <tbody>
+          <% data.forEach(item => { %>
+            <tr>
+              <td class="fw-semibold"><%= item.name %></td>
+              <td><code class="small">/galeri/<%= item.url %></code></td>
+              <td><%= item.photos.length %></td>
+              <td class="text-end">
+                <form method="post" action="/admin/delete/line" class="d-inline" onsubmit="return confirm('Hat silinsin mi?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="id" value="<%= item.id %>">
+                  <button class="btn btn-sm btn-outline-danger" <%= item.photos.length > 0 ? "disabled title='Hatta fotoğraf var'" : "" %>><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="vg-card p-4">
+      <h2 class="h6">Yeni hat</h2>
+      <form method="post" action="/admin/add/line">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input class="form-control mb-2" name="name" placeholder="Örn. Bostancı – Adalar" required>
+        <button class="btn vg-btn btn-sm">Ekle</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include("../partials/admin-bottom") %>

@@ -1,0 +1,43 @@
+// ============================================================
+// middleware/local.js  →  HER SAYFANIN İHTİYAÇ DUYDUĞU ORTAK VERİLER (hocanın local.js dosyası)
+// ------------------------------------------------------------
+// res.locals'a konan her değişken, o istekte render edilen TÜM EJS sayfalarından görülür.
+// Böylece aynı veriyi her controller'da render'a tek tek göndermek zorunda kalmayız.
+//
+// Burada hazırlananlar:
+//   fullname, role, isAuth → navbar'da "Merhaba ..." yazısı ve role göre menüler
+//   menus                  → üst menü çubuğu (veritabanından, dinamik)
+//   totalVisitors          → footer'daki ziyaretçi sayacı
+//   onlineCount            → footer'daki online kullanıcı sayısı
+//   currentPath            → menüde hangi sayfada olduğumuzu işaretlemek için
+// ============================================================
+
+const { Op } = require("sequelize");
+const db = require("../data/db");
+const Visitor = require("../models/visitor");
+const { getMenuTree } = require("../helpers/menuTree");
+
+module.exports = async (req, res, next) => {
+  try {
+    res.locals.isAuth = req.session.isAuth || false;
+    res.locals.fullname = req.session.fullname;
+    res.locals.role = req.session.role; // "Admin" | "Gözlemci" | undefined (ziyaretçi)
+    res.locals.currentPath = req.path;
+
+    res.locals.menus = await getMenuTree();
+
+    // SELECT SUM(count) FROM visitors;  (tablo boşsa null döner, || 0 ile 0 yapıyoruz)
+    res.locals.totalVisitors = (await Visitor.sum("count")) || 0;
+
+    // Sessions tablosunu SequelizeStore oluşturur, modeline db.models.Session ile ulaşıyoruz.
+    // SELECT COUNT(*) FROM Sessions WHERE updatedAt >= (şimdi - 5 dakika);
+    const besDakikaOnce = new Date(Date.now() - 5 * 60 * 1000);
+    res.locals.onlineCount = await db.models.Session.count({
+      where: { updatedAt: { [Op.gte]: besDakikaOnce } }
+    });
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};

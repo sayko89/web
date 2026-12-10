@@ -1,0 +1,28 @@
+<%#
+  views/admin/edit-anc.ejs → /admin/edit/anc/:id. controller/admin.js → get_editAnc "data" (eski haber) gönderir.
+  Form, add-anc ile aynı; sadece value'lar eski veriyle dolu.
+  id adresteki :id'den alınır (req.params.id), bu yüzden gizli id alanına gerek yok.
+%>
+<%- include("../partials/admin-top") %>
+<div class="vg-card p-4" style="max-width: 900px">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="mb-3">
+      <label class="form-label" for="title">Başlık</label>
+      <input class="form-control" id="title" name="title" value="<%= data.title %>" required>
+      <div class="form-text">Şu anki adres: <code>/haber/<%= data.url %></code></div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="editor">Metin</label>
+      <textarea id="editor" name="explain"><%= data.exp %></textarea>
+    </div>
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= data.isactive ? "checked" : "" %>>
+      <label class="form-check-label" for="isActive">Sitede yayınla (aktif)</label>
+    </div>
+    <button class="btn vg-btn">Güncelle</button>
+    <a href="/admin/list/anc" class="btn btn-link">Vazgeç</a>
+  </form>
+</div>
+<%- include("../partials/ckeditor") %>
+<%- include("../partials/admin-bottom") %>

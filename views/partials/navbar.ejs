@@ -1,0 +1,59 @@
+<%#
+  views/partials/navbar.ejs → Üst menü çubuğu (kullanıcı tarafı).
+  Menüler KODA YAZILMADI: middleware/local.js veritabanından "menus" olarak gönderiyor.
+  Admin yeni bir menü eklerse burada kendiliğinden görünür.
+
+  Role göre değişen kısım (hocanın "3 kullanıcı türü" şartı):
+    Ziyaretçi (giriş yok) → "Giriş" butonu
+    Gözlemci              → "Gözlem Yükle" + "Gözlemlerim" ekstra menüleri
+    Admin                 → ekstra menüler + "Admin Paneli"
+%>
+<nav class="navbar navbar-expand-lg navbar-dark vg-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <i class="bi bi-eye-fill vg-logo"></i><span>Vapur<b>göz</b></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menüyü aç">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <% (locals.menus || []).forEach(menu => { %>
+          <% if (menu.children.length === 0) { %>
+            <li class="nav-item">
+              <a class="nav-link <%= locals.currentPath === menu.href ? 'active' : '' %>" href="<%= menu.href %>"><%= menu.title %></a>
+            </li>
+          <% } else { %>
+            <%# Alt menüsü olan menü → açılır menü (dropdown) %>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><%= menu.title %></a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="<%= menu.href %>"><%= menu.title %></a></li>
+                <li><hr class="dropdown-divider"></li>
+                <% menu.children.forEach(child => { %>
+                  <li><a class="dropdown-item" href="<%= child.href %>"><%= child.title %></a></li>
+                <% }) %>
+              </ul>
+            </li>
+          <% } %>
+        <% }) %>
+
+        <% if (locals.role === "Gözlemci" || locals.role === "Admin") { %>
+          <%# Sadece yetkili kullanıcıya açılan ekstra menüler %>
+          <li class="nav-item"><a class="nav-link vg-extra" href="/gozlem/yukle"><i class="bi bi-camera"></i> Gözlem Yükle</a></li>
+          <li class="nav-item"><a class="nav-link vg-extra" href="/gozlemlerim"><i class="bi bi-images"></i> Gözlemlerim</a></li>
+        <% } %>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <% if (locals.isAuth) { %>
+          <span class="navbar-text small me-1"><i class="bi bi-person-circle"></i> <%= fullname %> <span class="badge vg-badge"><%= role %></span></span>
+          <% if (role === "Admin") { %><a class="btn btn-sm btn-outline-light" href="/admin">Admin Paneli</a><% } %>
+          <a class="btn btn-sm btn-light" href="/auth/logout">Çıkış</a>
+        <% } else { %>
+          <a class="btn btn-sm btn-light" href="/auth/login"><i class="bi bi-box-arrow-in-right"></i> Giriş</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

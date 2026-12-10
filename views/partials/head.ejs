@@ -1,0 +1,24 @@
+<%#
+  views/partials/head.ejs → Her sayfanın <head> kısmı.
+  Sayfalarda  include("../partials/head")  satırıyla çağrılır.
+  EJS etiketleri:
+    "eksi" etiketi  (yüzde-eksi)    : HTML'i olduğu gibi basar (include ve CKEditor metni için)
+    "eşit" etiketi  (yüzde-eşittir) : değeri güvenli şekilde (HTML karakterlerini kaçırarak) basar
+    "düz" etiket    (sadece yüzde)  : ekrana bir şey basmaz, if / forEach gibi kod çalıştırır
+  (Etiketlerin kendisini bu yorumun içine yazamıyoruz: kapanış işaretleri yorumu erken kapatır.)
+  "locals.title" → render'a title gönderilmediyse hata vermesin diye locals üzerinden okuyoruz.
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= locals.title ? title + " | Vapurgöz" : "Vapurgöz" %></title>
+  <meta name="description" content="Vapurgöz - Her vapur, Marmara'nın gözü. Marmara Denizi müsilaj ve kirlilik gözlem portalı.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>

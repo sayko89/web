@@ -1,0 +1,77 @@
+<%#
+  views/user/index.ejs → Ana sayfa. controller/user.js → homePage gönderir: photos, news, lines
+  Slider: Bootstrap "carousel" bileşeni (hazır frontend bileşeni, hoca izin veriyor).
+  data-bs-ride="carousel" → fotoğraflar otomatik olarak sırayla geçer.
+%>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<header class="vg-hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-5">
+        <span class="vg-kicker">Marmara gözlem ağı</span>
+        <h1 class="vg-hero-title">Her vapur,<br>Marmara'nın gözü.</h1>
+        <p class="lead opacity-75">Vapur yolcularının çektiği fotoğraflarla Marmara'daki müsilajı ve kirliliği hat hat takip ediyoruz.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="/galeri" class="btn btn-light"><i class="bi bi-images"></i> Galeriyi gez</a>
+          <a href="/haberler" class="btn btn-outline-light">Son haberler</a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <% if (photos.length > 0) { %>
+        <div id="heroSlider" class="carousel slide carousel-fade vg-slider" data-bs-ride="carousel" data-bs-interval="3500">
+          <div class="carousel-indicators">
+            <% photos.forEach((p, i) => { %>
+              <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="<%= i %>" class="<%= i === 0 ? 'active' : '' %>"></button>
+            <% }) %>
+          </div>
+          <div class="carousel-inner">
+            <% photos.forEach((p, i) => { %>
+              <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+                <img src="<%= p.path %>" class="d-block w-100" alt="<%= p.title %>">
+                <div class="carousel-caption text-start">
+                  <span class="badge vg-badge"><%= p.line.name %></span>
+                  <div class="fw-semibold mt-1"><%= p.title %></div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+          <button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container py-5">
+  <div class="row g-4 g-lg-5">
+    <section class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="vg-section-title mb-0">Son haberler</h2>
+        <a href="/haberler" class="small">Tümü →</a>
+      </div>
+      <% news.forEach(n => { %>
+        <%# Link slug ile: /haber/kadikoy-hattinda-... %>
+        <a href="/haber/<%= n.url %>" class="vg-news-card">
+          <div class="vg-news-date"><%= n.createdAt.toLocaleDateString("tr-TR") %></div>
+          <div class="vg-news-title"><%= n.title %></div>
+        </a>
+      <% }) %>
+    </section>
+    <aside class="col-lg-4">
+      <h2 class="vg-section-title">Vapur hatları</h2>
+      <div class="list-group">
+        <% lines.forEach(l => { %>
+          <a href="/galeri/<%= l.url %>" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+            <i class="bi bi-water"></i> <%= l.name %>
+          </a>
+        <% }) %>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>
