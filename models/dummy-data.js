@@ -50,7 +50,8 @@ async function populate() {
   await Menu.create({ title: "Galeri", url: "galeri", link: "/galeri", sort: 3 });
   // "about" değişkenini tutuyoruz çünkü alt menüler onun id'sine bağlanacak
   const about = await Menu.create({ title: "Hakkımızda", url: "hakkimizda", link: null, sort: 4,
-    content: "<p><strong>Vapurgöz</strong>, İstanbul vapurlarından çekilen fotoğraflarla Marmara Denizi'ndeki müsilaj ve kirliliği takip eden bir vatandaş bilimi platformudur.</p><p>Sloganımız: <em>Her vapur, Marmara'nın gözü.</em></p>" });
+    content: "<p><strong>Vapurgöz</strong>, İstanbul vapurlarından çekilen fotoğraflarla Marmara Denizi'ndeki müsilaj ve kirliliği takip eden bir vatandaş bilimi platformudur.</p><p>Sloganımız: <em>Her vapur, Marmara'nın gözü.</em></p>" +
+      "<h3>Fotoğraf kaynakları</h3><p>Boğaz'da bir şehir hattı vapuru: <a href=\"https://commons.wikimedia.org/wiki/File:Emin_Kul.jpg\">Wikimedia Commons, File:Emin_Kul.jpg</a> (serbest lisans; fotoğrafçı ve lisans bilgisi kaynak sayfada). Diğer fotoğraflar Vapurgöz gözlemcilerine aittir.</p>" });
   // Alt menüler: parentId = üst menünün id'si
   // bulkCreate = birden fazla kaydı tek seferde ekler.
   await Menu.bulkCreate([
@@ -93,19 +94,18 @@ async function populate() {
     await Anc.create({ ...n, isactive: true, url: slugField(n.title), userId: admin.id });
   }
 
-  // ---------- 6) ÖRNEK FOTOĞRAFLAR ----------
-  // Dosyalar public/images/fotogaleri/ klasöründe hazır duruyor.
+  // ---------- 6) BAŞLANGIÇ FOTOĞRAFI ----------
+  // Dosya public/images/fotogaleri/ klasöründe duruyor (Wikimedia Commons'tan, serbest lisanslı).
   // Veritabanına resmin kendisi değil, sadece adı ve yolu yazılıyor (hocanın şartı).
-  const titles = ["Sabah seferinde yüzey", "Gün batımında müsilaj", "Sakin deniz",
-                  "İskele açıkları", "Akşam seferi", "Ada yolunda"];
-  for (let i = 1; i <= 6; i++) {
-    const filename = `ornek-${i}.jpg`;
-    await Photo.create({
-      title: titles[i - 1], filename, path: `/static/images/fotogaleri/${filename}`,
-      isapproved: true, lineId: lines[(i - 1) % lines.length].id,
-      userId: i % 2 === 0 ? observer.id : admin.id
-    });
-  }
+  // Diğer fotoğraflar admin panelinden (Fotoğraflar → Fotoğraf yükle) yüklenecek.
+  const filename = "bogazda-sehir-hatti-vapuru.jpg";
+  await Photo.create({
+    title: "Boğaz'da bir şehir hattı vapuru",
+    filename, path: `/static/images/fotogaleri/${filename}`,
+    isapproved: true,
+    lineId: lines.find(l => l.name.startsWith("Üsküdar")).id, // Üsküdar – Beşiktaş hattı
+    userId: admin.id
+  });
 
   console.log("İlk veriler eklendi (admin@vapurgoz.com / 123456)");
 }
