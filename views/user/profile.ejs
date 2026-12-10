@@ -1,0 +1,60 @@
+<%#
+  views/user/profile.ejs → /profilim (Gözlemci ve Admin görür; giriş yapınca açılan 3. özellik)
+  controller/user.js → profile gönderir: user (rolüyle), stats (gözlem sayıları), topLine, message
+  user.usercategory.categoryname → Users.belongsTo(userCategory) ilişkisiyle gelen rol adı
+  Şifre formu: POST /profilim/sifre → controller/user.js → post_changePassword (gizli _csrf ile)
+%>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<main class="container vg-page">
+  <h1 class="vg-page-title">Profilim</h1>
+  <p class="vg-lead"><%= user.name %> <%= user.surname %>, <%= user.email %>.
+    <%= user.createdAt.toLocaleDateString("tr-TR", { month: "long", year: "numeric" }) %> tarihinden beri <%= user.usercategory.categoryname %>.</p>
+
+  <% if (message) { %><div class="alert alert-<%= message.class %>"><%= message.text %></div><% } %>
+
+  <div class="row g-4">
+    <section class="col-lg-7">
+      <%# İstatistikler: iskele tabelası görünümünde (ana sayfadaki panoyla aynı stil) %>
+      <div class="vg-board">
+        <div class="vg-board-head">
+          <h2>Gözlemlerim</h2>
+          <span><%= topLine ? "En çok: " + topLine : "Henüz gözlem yok" %></span>
+        </div>
+        <a href="/gozlemlerim" class="vg-board-row vg-board-row-2">
+          <span class="vg-board-line">Toplam gözlem</span><span class="vg-board-count"><%= stats.total %></span>
+        </a>
+        <a href="/gozlemlerim" class="vg-board-row vg-board-row-2">
+          <span class="vg-board-line">Galeride yayında</span><span class="vg-board-count"><%= stats.approved %></span>
+        </a>
+        <a href="/gozlemlerim" class="vg-board-row vg-board-row-2">
+          <span class="vg-board-line">Onay bekleyen</span><span class="vg-board-count"><%= stats.pending %></span>
+        </a>
+      </div>
+      <a href="/gozlem/yukle" class="btn vg-btn mt-3">Yeni gözlem yükle</a>
+    </section>
+
+    <section class="col-lg-5">
+      <div class="vg-card p-4">
+        <h2 class="h3 mb-3" style="color: var(--vg-navy)">Şifreni değiştir</h2>
+        <form method="post" action="/profilim/sifre">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3">
+            <label class="form-label" for="current">Mevcut şifre</label>
+            <input type="password" class="form-control" id="current" name="current" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="newPassword">Yeni şifre</label>
+            <input type="password" class="form-control" id="newPassword" name="newPassword" minlength="6" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="newPassword2">Yeni şifre (tekrar)</label>
+            <input type="password" class="form-control" id="newPassword2" name="newPassword2" minlength="6" required>
+          </div>
+          <button class="btn vg-btn">Şifreyi değiştir</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+<%- include("../partials/footer") %>

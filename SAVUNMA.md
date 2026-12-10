@@ -41,6 +41,7 @@ Her route dosyasının başında da **ADRES HARİTASI** var: tarayıcıdaki adre
 | `/site-haritasi` | routes/user.js | user.js → sitemap | user/sitemap.ejs | form yok |
 | `/sitemap.xml` | routes/user.js | user.js → sitemapXml | sitemap-xml.ejs | form yok |
 | `/gozlem/yukle` | routes/user.js (isAuth, isObserver, upload) | user.js → get_upload / post_upload | user/observer-upload.ejs | adreste `?_csrf=` |
+| `/profilim` | routes/user.js (isAuth, isObserver) | user.js → profile / post_changePassword | user/profile.ejs | gizli input |
 | `/auth/login` | routes/auth.js | auth.js → getLogin / postLogin | auth/login.ejs | gizli input |
 | `/admin` | routes/admin.js (isAuth, isAdmin) | admin.js → homePage | admin/index.ejs | form yok |
 | `/admin/add/anc` | routes/admin.js | admin.js → get_addAnc / post_addAnc | admin/add-anc.ejs | gizli input |
@@ -158,7 +159,7 @@ menülerde gösterme/gizleme için `views/partials/navbar.ejs` içindeki `if (ro
 
 **"En az 3 rol" — hangileri?**
 1. **Ziyaretçi:** giriş yapmamış; haberler, galeri, site haritası.
-2. **Gözlemci (şifreyle giren kullanıcı):** giriş yapınca kullanıcı tarafında *Gözlem yükle* ve *Gözlemlerim* açılır.
+2. **Gözlemci (şifreyle giren kullanıcı):** giriş yapınca kullanıcı tarafında 3 özellik açılır: *Gözlem yükle*, *Gözlemlerim* ve *Profilim* (gözlem istatistikleri + şifre değiştirme).
 3. **Admin:** admin paneli; haber, fotoğraf, hat, menü ve kullanıcı yönetimi, rol atama.
 Roller `usercategories` tablosunda; kullanıcıya `usercategoryId` ile bağlı (association).
 

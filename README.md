@@ -129,7 +129,7 @@ Tarayıcı ──► index.js
 | **Online Kullanıcı** | `middleware/online.js`, `middleware/local.js` — son 5 dakikada aktif oturumlar (Sessions tablosu) |
 | **Duyuru-Haber** | `models/anc.js`, `controller/admin.js` (ekle/düzelt/sil), `/haberler`, `/haber/:slug` |
 | **Resim Galerisi** | `helpers/upload.js` (multer), `models/photo.js`, `controller/gallery.js`, `views/user/gallery.ejs` (lightbox + hat filtresi), ana sayfada slider |
-| **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isAdmin)`), 3 kullanıcı türü: Admin, Gözlemci (giriş yapınca "Gözlem Yükle" ve "Gözlemlerim" menüleri açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
+| **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isAdmin)`), 3 kullanıcı türü: Admin, Gözlemci (giriş yapınca "Gözlem yükle", "Gözlemlerim" ve "Profilim" açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
 | **CSRF** | `csurf` (index.js) + `middleware/csrf.js`; tüm POST formlarında `_csrf` (dosya yükleme formlarında adreste) |
 | **Slugify** | `helpers/slugfield.js`; kullanıcı tarafı linkleri: `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug` |
 

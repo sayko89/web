@@ -199,3 +199,7 @@ h1, h2, h3, .vg-page-title { font-family: var(--vg-display); letter-spacing: .01
   .vg-dot { animation: none; }
   .carousel-item { transition: none; }
 }
+
+/* Profilim: iki kolonlu tabela satırı (ad + sayı) */
+.vg-board-row-2 { grid-template-columns: 1fr auto; }
+@media (max-width: 768px) { .vg-board-row-2 .vg-board-count { grid-row: auto; } }

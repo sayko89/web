@@ -5,7 +5,7 @@
 
   Role göre değişen kısım (hocanın "3 kullanıcı türü" şartı):
     Ziyaretçi (giriş yok) → "Giriş" butonu
-    Gözlemci              → "Gözlem Yükle" + "Gözlemlerim" ekstra menüleri
+    Gözlemci              → "Gözlem yükle" + "Gözlemlerim" + "Profilim" ekstra menüleri (3 özellik)
     Admin                 → ekstra menüler + "Admin Paneli"
 %>
 <nav class="navbar navbar-expand-lg navbar-dark vg-nav sticky-top">
@@ -42,6 +42,7 @@
           <%# Sadece yetkili kullanıcıya açılan ekstra menüler %>
           <li class="nav-item"><a class="nav-link vg-extra" href="/gozlem/yukle">Gözlem yükle</a></li>
           <li class="nav-item"><a class="nav-link vg-extra" href="/gozlemlerim">Gözlemlerim</a></li>
+          <li class="nav-item"><a class="nav-link vg-extra" href="/profilim">Profilim</a></li>
         <% } %>
       </ul>
 

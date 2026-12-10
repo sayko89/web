@@ -11,6 +11,9 @@ const Line = require("../models/line");
 const Photo = require("../models/photo");
 const Menu = require("../models/menu");
 const { getMenuTree } = require("../helpers/menuTree");
+const bcrypt = require("bcrypt");
+const Users = require("../models/users");
+const userCategory = require("../models/usercategory");
 
 // ---------------- ANA SAYFA ----------------
 // GET /  → slider için son fotoğraflar + son 3 haber
@@ -216,5 +219,68 @@ exports.myPhotos = async (req, res, next) => {
       where: { userId: req.session.userid }, include: Line, order: [["createdAt", "DESC"]]
     });
     res.render("user/observer-list", { title: "Gözlemlerim", photos, message });
+  } catch (err) { next(err); }
+};
+
+// ================= PROFİLİM (giriş yapan kullanıcıya açılan 3. özellik) =================
+
+// ┌ SAVUNMA: profile
+// │ Route     : GET /profilim  (isAuth + isObserver)   (routes/user.js)
+// │ Sonuç     : render → views/user/profile.ejs
+// └ CSRF token: şifre değiştirme formundaki gizli _csrf input'u
+exports.profile = async (req, res, next) => {
+  try {
+    const message = req.session.message;
+    delete req.session.message;
+    const userId = req.session.userid; // girişte controller/auth.js → postLogin yazdı
+
+    // Kullanıcıyı rolüyle birlikte getir (association: Users.belongsTo(userCategory))
+    const user = await Users.findByPk(userId, {
+      attributes: ["name", "surname", "email", "createdAt"], // şifreyi getirme
+      include: { model: userCategory, attributes: ["categoryname"] }
+    });
+
+    // Gözlem istatistikleri: count = SELECT COUNT(*) ... WHERE userId = ?
+    const stats = {
+      total: await Photo.count({ where: { userId } }),
+      approved: await Photo.count({ where: { userId, isapproved: true } }),
+      pending: await Photo.count({ where: { userId, isapproved: false } })
+    };
+
+    // En çok gözlem yapılan hat: kullanıcının fotoğraflarını hatlarıyla getirip hatta göre say
+    const photos = await Photo.findAll({ where: { userId }, include: { model: Line, attributes: ["name"] } });
+    const perLine = {};
+    photos.forEach(p => { perLine[p.line.name] = (perLine[p.line.name] || 0) + 1; });
+    const topLine = Object.keys(perLine).sort((a, b) => perLine[b] - perLine[a])[0] || null;
+
+    res.render("user/profile", { title: "Profilim", user, stats, topLine, message });
+  } catch (err) { next(err); }
+};
+
+// ┌ SAVUNMA: post_changePassword
+// │ Route     : POST /profilim/sifre  (isAuth + isObserver)   (routes/user.js)
+// │ Sonuç     : redirect → /profilim (mesajla)
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
+exports.post_changePassword = async (req, res, next) => {
+  try {
+    const { current, newPassword, newPassword2 } = req.body;
+    const user = await Users.findByPk(req.session.userid);
+
+    // 1) Mevcut şifre doğru mu? (veritabanındaki hash ile karşılaştır)
+    const match = await bcrypt.compare(current, user.password);
+    if (!match) {
+      req.session.message = { text: "Mevcut şifre hatalı.", class: "danger" };
+      return res.redirect("/profilim");
+    }
+    // 2) Yeni şifre kurallara uyuyor mu?
+    if (!newPassword || newPassword.length < 6 || newPassword !== newPassword2) {
+      req.session.message = { text: "Yeni şifre en az 6 karakter olmalı ve iki alan aynı olmalı.", class: "warning" };
+      return res.redirect("/profilim");
+    }
+    // 3) Yeni şifreyi hash'leyip kaydet (düz metin olarak asla kaydedilmez)
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    req.session.message = { text: "Şifren değiştirildi.", class: "success" };
+    res.redirect("/profilim");
   } catch (err) { next(err); }
 };
