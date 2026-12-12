@@ -1,7 +1,7 @@
 <%#
   views/admin/edit-anc.ejs → /admin/edit/anc/:id. controller/admin.js → get_editAnc "data" (eski haber) gönderir.
   Form, add-anc ile aynı; sadece value'lar eski veriyle dolu.
-  id adresteki :id'den alınır (req.params.id), bu yüzden gizli id alanına gerek yok.
+  Gizli noticeid alanı: düzenlenen haberin id'sini formla taşır → req.body.noticeid (hocanın edit-anc.ejs'i gibi).
   Yazan kişi: controller "users" listesini gönderir. Her kullanıcı bir <option> olur;
   haberin userId'si hangi kullanıcıya eşitse o "selected" gelir → açılır listede şu anki yazan seçili görünür.
   Değiştirilirse req.body.user → post_editAnc → anc.userId.
@@ -10,6 +10,7 @@
 <div class="vg-card p-4" style="max-width: 900px">
   <form method="post">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="noticeid" value="<%= data.id %>">
     <div class="mb-3">
       <label class="form-label" for="title">Başlık</label>
       <input class="form-control" id="title" name="title" value="<%= data.title %>" required>
