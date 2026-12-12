@@ -1,4 +1,6 @@
 <%#
+  autocomplete="username" / "current-password": tarayıcının şifre yöneticisine "bu bir giriş formu" der.
+  Tarayıcı kayıtlı e-posta/şifreyi kutuya tıklanınca açılır listede önerir (bunu kod değil, tarayıcı yapar).
   views/auth/login.ejs → /auth/login. controller/auth.js → getLogin
   Form POST ile /auth/login adresine gider → postLogin.
   name="email" → req.body.email, name="password" → req.body.password
@@ -17,11 +19,11 @@
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="mb-3">
         <label class="form-label" for="email">E-posta</label>
-        <input type="email" class="form-control" id="email" name="email" required>
+        <input type="email" class="form-control" id="email" name="email" autocomplete="username" required>
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Şifre</label>
-        <input type="password" class="form-control" id="password" name="password" required>
+        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
       </div>
       <%# Beni hatırla: işaretlenirse req.body.cbhatirla = "1" gelir → controller/auth.js oturum cookie'sini 30 gün yapar
           (tarayıcı kapanıp açılsa da giriş açık kalır). %>
