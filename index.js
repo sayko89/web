@@ -57,7 +57,7 @@ const app = express();
 app.set("view engine", "ejs");
 
 // public klasöründeki dosyalar (css, resimler) /static adresinden açılır:
-//   public/images/fotogaleri/ornek-1.jpg → http://localhost:3000/static/images/fotogaleri/ornek-1.jpg
+//   public/images/fotogaleri/bogazda-sehir-hatti-vapuru.jpg → http://localhost:3000/static/images/fotogaleri/bogazda-sehir-hatti-vapuru.jpg
 app.use("/static", express.static(path.join(__dirname, "public")));
 
 // ---------------- 3) MIDDLEWARE'LER ----------------
@@ -66,7 +66,6 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 // Cookie'leri okur → req.cookies.email, req.cookies.password (beni hatırla, hocanın örneğindeki gibi)
 app.use(cookieParser());
-
 
 // Oturum: req.session'ı oluşturur. csurf ve isAuth buna ihtiyaç duyar → onlardan ÖNCE gelmeli.
 app.use(configSession);
@@ -85,7 +84,7 @@ app.use(locals);         // menüler, sayaçlar, giriş bilgisi → tüm sayfala
 
 // ---------------- 4) ROUTER'LAR ----------------
 app.use("/admin", adminRouter); // /admin ile başlayan her istek → routes/admin.js
-app.use("/auth", authRouter);   // /auth/login, /auth/signout → routes/auth.js
+app.use("/auth", authRouter);   // /auth/login, /auth/register, /auth/signout → routes/auth.js
 app.use("/", userRouter);       // geri kalan her şey → routes/user.js
 
 // ---------------- 5) 404 MIDDLEWARE ----------------
