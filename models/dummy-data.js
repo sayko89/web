@@ -13,7 +13,7 @@
 //   Gözlemci → gozlemci@vapurgoz.com / 123456
 // ============================================================
 
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const slugField = require("../helpers/slugfield");
 const userCategory = require("./usercategory");
 const Users = require("./users");

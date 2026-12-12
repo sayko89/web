@@ -15,7 +15,7 @@
 // Hata olursa next(err) → index.js'teki hata middleware'i.
 // ============================================================
 
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const Anc = require("../models/anc");
 const Users = require("../models/users");
 const userCategory = require("../models/usercategory");
