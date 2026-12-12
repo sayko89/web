@@ -16,7 +16,8 @@
           <td class="fw-semibold"><%= item.name %> <%= item.surname %></td>
           <td><%= item.email %></td>
           <td><span class="badge vg-badge"><%= item.usercategory.categoryname %></span></td>
-          <td class="text-end">
+          <td class="text-end text-nowrap">
+            <a href="/admin/edit/user/<%= item.id %>" class="btn btn-sm btn-outline-primary" title="Düzelt"><i class="bi bi-pencil"></i></a>
             <form method="post" action="/admin/delete/user" class="d-inline" onsubmit="return confirm('Kullanıcı silinsin mi?')">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="id" value="<%= item.id %>">

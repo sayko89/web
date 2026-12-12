@@ -184,6 +184,52 @@ exports.post_addUser = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+// GET /admin/edit/user/:id → kullanıcı düzenleme formu (hocanın projesinde "Siz yazın" diye bırakılan kısım)
+// ┌ SAVUNMA: get_editUser
+// │ Route     : GET /admin/edit/user/:id   [isAdmin]   (routes/admin.js)
+// │ Sonuç     : render → views/admin/edit-user.ejs
+// └ CSRF token: formdaki gizli _csrf input'u
+exports.get_editUser = async (req, res, next) => {
+  try {
+    const message = req.session.message;
+    delete req.session.message;
+    const data = await Users.findByPk(req.params.id, { attributes: ["id", "name", "surname", "email", "usercategoryId"] });
+    if (!data) return next("Kullanıcı bulunamadı");
+    const category = await userCategory.findAll({ raw: true }); // rol seçimi için
+    res.render("admin/edit-user", { title: "Kullanıcı Düzelt", contentTitle: "Kullanıcı Düzelt", data, category, message });
+  } catch (err) { next(err); }
+};
+
+// POST /admin/edit/user/:id → bilgileri ve rolü güncelle; şifre alanı doluysa şifreyi de değiştir
+// ┌ SAVUNMA: post_editUser
+// │ Route     : POST /admin/edit/user/:id   [isAdmin]   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/users
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
+exports.post_editUser = async (req, res, next) => {
+  try {
+    const user = await Users.findByPk(req.params.id);
+    if (!user) return next("Kullanıcı bulunamadı");
+
+    // Aynı e-posta başka bir kullanıcıda var mı? (kendisi hariç)
+    const other = await Users.findOne({ where: { email: req.body.email } });
+    if (other && other.id !== user.id) {
+      req.session.message = { text: "Bu e-posta başka bir kullanıcıya ait.", class: "warning" };
+      return res.redirect("/admin/edit/user/" + user.id);
+    }
+
+    user.name = req.body.name;
+    user.surname = req.body.surname;
+    user.email = req.body.email;
+    // Admin kendi rolünü değiştiremez (yoksa kendini panelden kilitleyebilir)
+    if (user.id !== req.session.userid) user.usercategoryId = req.body.category;
+    // Şifre alanı boş bırakıldıysa eski şifre kalır
+    if (req.body.password) user.password = await bcrypt.hash(req.body.password, 10);
+
+    await user.save(); // UPDATE users SET ... WHERE id = ...
+    res.redirect("/admin/list/users");
+  } catch (err) { next(err); }
+};
+
 // POST /admin/delete/user → kullanıcı sil (kendini silemez)
 // ┌ SAVUNMA: post_deleteUser
 // │ Route     : POST /admin/delete/user   (routes/admin.js)

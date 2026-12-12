@@ -48,7 +48,8 @@ Her route dosyasının başında da **ADRES HARİTASI** var: tarayıcıdaki adre
 | `/admin/edit/anc/:id` | routes/admin.js | admin.js → get_editAnc / post_editAnc | admin/edit-anc.ejs | gizli input |
 | `/admin/add/photo` | routes/admin.js (+ upload.single) | gallery.js → get_addPhoto / post_addPhoto | admin/add-photo.ejs | adreste `?_csrf=` |
 | `/admin/add/menu` | routes/admin.js | menu.js → get_addMenu / post_addMenu | admin/add-menu.ejs | gizli input |
-| `/admin/add/user` | routes/admin.js | admin.js → get_addUser / post_addUser | admin/add-user.ejs | gizli input |
+| `/admin/add/user` | routes/admin.js [isAdmin] | admin.js → get_addUser / post_addUser | admin/add-user.ejs | gizli input |
+| `/admin/edit/user/:id` | routes/admin.js [isAdmin] | admin.js → get_editUser / post_editUser | admin/edit-user.ejs | gizli input |
 | olmayan adres | — | index.js → 404 middleware'i | error.ejs | — |
 
 ---
