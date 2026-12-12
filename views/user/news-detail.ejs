@@ -2,13 +2,31 @@
   views/user/news-detail.ejs → /haber/:slug. controller/user.js → newsDetail "anc" gönderir.
   anc.exp CKEditor'dan gelen HTML olduğu için "eksi" etiketiyle (kaçırmadan) basıyoruz.
   Eşittir etiketiyle bassaydık <p> etiketleri ekranda yazı olarak görünürdü.
+  data → yan taraftaki "Diğer haberler" listesi.
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
-<main class="container vg-page vg-narrow">
-  <a href="/haberler" class="vg-back">Haberlere dön</a>
-  <h1 class="vg-page-title mt-3"><%= anc.title %></h1>
-  <time class="vg-meta"><%= anc.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) %></time>
-  <article class="vg-article"><%- anc.exp %></article>
+<main class="container vg-page">
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-8">
+      <a href="/haberler" class="vg-back">Haberlere dön</a>
+      <h1 class="vg-page-title mt-3"><%= anc.title %></h1>
+      <time class="vg-meta"><%= anc.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) %></time>
+      <article class="vg-article"><%- anc.exp %></article>
+    </div>
+    <%# Diğer haberler (hocanın view-anc.ejs'inde include ettiği aouncment.ejs listesi gibi):
+        controller "data" ile bütün aktif haberleri gönderir; her biri /haber/<slug> linki olur.
+        Şu an okunan haber (element.id == anc.id) vurgulanır. %>
+    <aside class="col-lg-4">
+      <div class="vg-card p-3">
+        <h2 class="h6 fw-bold mb-3">Diğer haberler</h2>
+        <div class="list-group list-group-flush">
+          <% data.forEach(element => { %>
+            <a href="/haber/<%= element.url %>" class="list-group-item list-group-item-action px-0 <%= element.id == anc.id ? 'fw-bold' : '' %>" <%= element.id == anc.id ? 'aria-current=page' : '' %>><%= element.title %></a>
+          <% }) %>
+        </div>
+      </div>
+    </aside>
+  </div>
 </main>
 <%- include("../partials/footer") %>

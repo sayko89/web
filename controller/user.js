@@ -74,7 +74,9 @@ exports.newsDetail = async (req, res, next) => {
     const selectedData = await Anc.findAll({ where: { url: req.params.slug, isactive: true } });
     if (selectedData.length == 0) return next(); // bulunamazsa 404 middleware'ine düşsün
     const anc = selectedData[0];
-    res.render("user/news-detail", { title: anc.title, anc });
+    // Yan taraftaki "Diğer haberler" listesi için bütün aktif haberler (hocanın viewAnc'indeki allData gibi)
+    const allData = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"], ["id", "DESC"]], raw: true });
+    res.render("user/news-detail", { title: anc.title, anc, data: allData });
   } catch (err) { next(err); }
 };
 
