@@ -22,6 +22,25 @@ const userCategory = require("../models/usercategory");
 const Photo = require("../models/photo");
 const Visitor = require("../models/visitor");
 const slugField = require("../helpers/slugfield");
+const { uniqueSlug } = require("../helpers/slugfield");
+
+// Hata nesnesinden kullanıcıya gösterilecek mesajı çıkarır (hocanın sunumu: Error Handling).
+//   SequelizeValidationError → modeldeki validate kurallarının msg'leri (err.errors listesi)
+//   throw new Error("...")    → bizim if kontrollerimizin mesajı
+// KULLANICIYA GÖRE YETKİLENDİRME (hocanın sunumu: Admin tüm blogları, moderatör sadece kendi bloglarını görür)
+// Admin her habere dokunabilir; Editör sadece kendi yazdığı habere.
+function haberYetkisiVar(req, anc) {
+  return req.session.role == "Admin" || anc.userId == req.session.userid;
+}
+
+function hataMesaji(err) {
+  if (err.name == "SequelizeValidationError") {
+    let msg = "";
+    for (const e of err.errors) msg += e.message + " "; // her hatanın mesajını biriktir
+    return msg.trim();
+  }
+  return err.message;
+}
 
 // ---------------- ANA SAYFA (istatistikler) ----------------
 // ┌ SAVUNMA: homePage
@@ -50,11 +69,16 @@ exports.homePage = async (req, res, next) => {
 // └ CSRF token: her satırdaki SİL formunda gizli _csrf input'u var
 exports.listAnc = async (req, res, next) => {
   try {
+    const message = req.session.message; // yetki uyarısı gibi mesajlar (bir kere gösterilip silinir)
+    delete req.session.message;
+    // Admin ise koşul yok (bütün haberler), Editör ise sadece kendi haberleri: WHERE userId = giriş yapanın id'si
+    const where = req.session.role == "Admin" ? {} : { userId: req.session.userid };
     const data = await Anc.findAll({
+      where: where,
       include: { model: Users, attributes: ["name", "surname"] }, // JOIN users
       order: [["createdAt", "DESC"], ["id", "DESC"]] // en yeni en üstte
     });
-    res.render("admin/list-anc", { title: "Haberler", contentTitle: "Haberler", data });
+    res.render("admin/list-anc", { title: "Haberler", contentTitle: "Haberler", data, message });
   } catch (err) { next(err); }
 };
 
@@ -64,7 +88,8 @@ exports.listAnc = async (req, res, next) => {
 // │ Sonuç     : render → views/admin/add-anc.ejs
 // └ CSRF token: formdaki <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 exports.get_addAnc = (req, res) => {
-  res.render("admin/add-anc", { title: "Haber Ekle", contentTitle: "Haber Ekle" });
+  // values: formun ilk açılışta boş gelmesi için (hata olursa post_addAnc eski değerleri gönderir)
+  res.render("admin/add-anc", { title: "Haber Ekle", contentTitle: "Haber Ekle", values: {} });
 };
 
 // POST /admin/add/anc → formdan geleni kaydet
@@ -74,15 +99,30 @@ exports.get_addAnc = (req, res) => {
 // └ CSRF token: csurf (index.js) req.body._csrf'yi kontrol eder, geçerse bu fonksiyon çalışır
 exports.post_addAnc = async (req, res, next) => {
   try {
+    // 1) Elle (manual) doğrulama: kural bozulursa throw → catch bloğu (hocanın sunumu: Java Script Errors and Validations)
+    if (req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
+
+    // 2) Aynı başlıkla haber varsa slug'ın sonuna -2, -3 eklenir
+    const url = await uniqueSlug(Anc, slugField(req.body.title));
+
+    // 3) create → modeldeki validate kuralları da burada çalışır (bozulursa SequelizeValidationError)
     await Anc.create({
       title: req.body.title,
       exp: req.body.explain,
       isactive: req.body.isActive ? true : false, // checkbox işaretli değilse hiç gelmez
-      url: slugField(req.body.title),             // başlıktan slug üret
-      userId: req.session.userid                  // haberi giriş yapmış admin yazdı
+      url: url,
+      userId: req.session.userid                  // haberi giriş yapmış kullanıcı yazdı
     });
     res.redirect("/admin/list/anc");
-  } catch (err) { next(err); }
+  } catch (err) {
+    // Hata varsa form, hata mesajı ve girilen eski değerlerle (values) TEKRAR render edilir.
+    // Form tekrar açıldığı için yeni CSRF token'ı gerekir → routes/admin.js'te bu POST route'unda da csrf var.
+    res.render("admin/add-anc", {
+      title: "Haber Ekle", contentTitle: "Haber Ekle",
+      message: { text: hataMesaji(err), class: "danger" },
+      values: { title: req.body.title, explain: req.body.explain, isActive: req.body.isActive }
+    });
+  }
 };
 
 // GET /admin/edit/anc/:id → formu eski verilerle doldur
@@ -94,6 +134,10 @@ exports.get_editAnc = async (req, res, next) => {
   try {
     const data = await Anc.findByPk(req.params.id); // findByPk = primary key (id) ile bul
     if (!data) return next("Haber bulunamadı");
+    if (!haberYetkisiVar(req, data)) {
+      req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
+      return res.redirect("/admin/list/anc");
+    }
     // Yazan kişi açılır listesi için bütün kullanıcılar (hocanın get_editAnc'i gibi)
     const users = await Users.findAll({ raw: true });
     res.render("admin/edit-anc", { title: "Haber Düzelt", contentTitle: "Haber Düzelt", data: data, users: users });
@@ -109,14 +153,30 @@ exports.post_editAnc = async (req, res, next) => {
   try {
     const anc = await Anc.findByPk(req.body.noticeid); // formdaki gizli noticeid (hocanın post_editAnc'i gibi)
     if (!anc) return next("Haber bulunamadı");
+    if (!haberYetkisiVar(req, anc)) {
+      req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
+      return res.redirect("/admin/list/anc");
+    }
+    if (req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
     anc.title = req.body.title;
     anc.exp = req.body.explain;
     anc.isactive = req.body.isActive ? true : false;
-    anc.userId = req.body.user; // açılır listeden seçilen yazan kişi (select name="user")
-    anc.url = slugField(req.body.title); // başlık değiştiyse slug da değişsin
-    await anc.save(); // UPDATE ancs SET ... WHERE id = ...
+    // Yazan kişiyi sadece Admin değiştirebilir (Editör'ün formunda bu liste yok)
+    if (req.session.role == "Admin") anc.userId = req.body.user; // açılır listeden seçilen yazan kişi (select name="user")
+    // url (slug) formda düzeltilebilir; boş bırakılırsa başlıktan üretilir. Başka haberle çakışırsa -2 eklenir.
+    anc.url = await uniqueSlug(Anc, slugField(req.body.url || req.body.title), anc.id);
+    await anc.save(); // UPDATE ancs SET ... WHERE id = ...  (modeldeki validate kuralları burada da çalışır)
     res.redirect("/admin/list/anc");
-  } catch (err) { next(err); }
+  } catch (err) {
+    // Hata varsa düzenleme formu mesajla ve girilen değerlerle tekrar açılır
+    const users = await Users.findAll({ raw: true });
+    res.render("admin/edit-anc", {
+      title: "Haber Düzelt", contentTitle: "Haber Düzelt", users: users,
+      message: { text: hataMesaji(err), class: "danger" },
+      data: { id: req.body.noticeid, title: req.body.title, exp: req.body.explain, url: req.body.url,
+              isactive: req.body.isActive ? true : false, userId: req.body.user }
+    });
+  }
 };
 
 // POST /admin/delete/anc → listedeki sil formundan gizli input ile id gelir
@@ -132,6 +192,10 @@ exports.post_editAnc = async (req, res, next) => {
 exports.get_deleteAnc = async (req, res, next) => {
   try {
     const anc = await Anc.findByPk(req.params.id);
+    if (anc && !haberYetkisiVar(req, anc)) {
+      req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
+      return res.redirect("/admin/list/anc");
+    }
     if (anc) await anc.destroy(); // DELETE FROM ancs WHERE id = ...
     res.redirect("/admin/list/anc");
   } catch (err) { next(err); }
@@ -145,6 +209,10 @@ exports.post_deleteAnc = async (req, res, next) => {
   try {
     // Modal'daki gizli input: name="ancid" (değerini list-anc.ejs'teki jQuery kodu doldurur)
     const anc = await Anc.findByPk(req.body.ancid);
+    if (anc && !haberYetkisiVar(req, anc)) {
+      req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
+      return res.redirect("/admin/list/anc");
+    }
     if (anc) await anc.destroy(); // DELETE FROM ancs WHERE id = ...
     res.redirect("/admin/list/anc");
   } catch (err) { next(err); }
@@ -159,11 +227,13 @@ exports.post_deleteAnc = async (req, res, next) => {
 // └ CSRF token: sil formlarında gizli _csrf
 exports.listUser = async (req, res, next) => {
   try {
+    const message = req.session.message; // silme hatası gibi mesajlar (bir kere gösterilip silinir)
+    delete req.session.message;
     const data = await Users.findAll({
       // password da geliyor: listede bcrypt hash'i görünür (hocanın list-user'ı gibi) → şifrenin açık değil, hash'li saklandığı görülür
       include: { model: userCategory, attributes: ["categoryname"] }
     });
-    res.render("admin/list-user", { title: "Kullanıcılar", contentTitle: "Kullanıcılar", data });
+    res.render("admin/list-user", { title: "Kullanıcılar", contentTitle: "Kullanıcılar", data, message });
   } catch (err) { next(err); }
 };
 
@@ -177,7 +247,7 @@ exports.get_addUser = async (req, res, next) => {
     const message = req.session.message;
     delete req.session.message;
     const category = await userCategory.findAll({ raw: true }); // raw: sade obje olarak getir
-    res.render("admin/add-user", { title: "Kullanıcı Ekle", contentTitle: "Kullanıcı Ekle", category, message });
+    res.render("admin/add-user", { title: "Kullanıcı Ekle", contentTitle: "Kullanıcı Ekle", category, message, values: {} });
   } catch (err) { next(err); }
 };
 
@@ -188,20 +258,30 @@ exports.get_addUser = async (req, res, next) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_addUser = async (req, res, next) => {
   try {
+    // Elle doğrulama: kural bozulursa throw → catch (hocanın sunumu: Java Script Errors and Validations)
     const exists = await Users.findAll({ where: { email: req.body.email }, raw: true }); // dizi döner
-    if (exists.length > 0) { // dizide kayıt varsa bu e-posta kullanılıyor
-      req.session.message = { text: "Bu e-posta ile kayıtlı bir kullanıcı zaten var.", class: "warning" };
-      return res.redirect("/admin/add/user");
-    }
+    if (exists.length > 0) throw new Error("Bu e-posta ile kayıtlı bir kullanıcı zaten var.");
+    if (!req.body.password || req.body.password.length < 6) throw new Error("Şifre en az 6 karakter olmalı.");
+
+    // create → modeldeki validate kuralları (ad, soyad boş mu, e-posta geçerli mi) burada çalışır
     await Users.create({
       name: req.body.name,
       surname: req.body.surname,
       email: req.body.email,
-      password: await bcrypt.hash(req.body.password, 10),
-      usercategoryId: req.body.category // formdaki <select name="category">
+      password: await bcrypt.hash(req.body.password, 10), // şifre hash'lenerek saklanır
+      usercategoryId: req.body.category                    // seçilen rol
     });
     res.redirect("/admin/list/users");
-  } catch (err) { next(err); }
+  } catch (err) {
+    // Hata olursa form mesajla ve GİRİLEN BİLGİLERLE tekrar açılır (hocanın sunumundaki ödev: form boş gelmesin).
+    // Şifre güvenlik için geri gönderilmez.
+    const category = await userCategory.findAll({ raw: true });
+    res.render("admin/add-user", {
+      title: "Kullanıcı Ekle", contentTitle: "Kullanıcı Ekle", category,
+      message: { text: hataMesaji(err), class: "danger" },
+      values: { name: req.body.name, surname: req.body.surname, email: req.body.email, category: req.body.category }
+    });
+  }
 };
 
 // GET /admin/edit/user/:id → kullanıcı düzenleme formu (hocanın projesinde "Siz yazın" diye bırakılan kısım)
@@ -226,16 +306,13 @@ exports.get_editUser = async (req, res, next) => {
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editUser = async (req, res, next) => {
+  const user = await Users.findByPk(req.params.id);
+  if (!user) return next("Kullanıcı bulunamadı");
   try {
-    const user = await Users.findByPk(req.params.id);
-    if (!user) return next("Kullanıcı bulunamadı");
-
     // Aynı e-posta başka bir kullanıcıda var mı? (kendisi hariç)
     const other = await Users.findAll({ where: { email: req.body.email }, raw: true }); // dizi döner
-    if (other.length > 0 && other[0].id !== user.id) {
-      req.session.message = { text: "Bu e-posta başka bir kullanıcıya ait.", class: "warning" };
-      return res.redirect("/admin/edit/user/" + user.id);
-    }
+    if (other.length > 0 && other[0].id !== user.id) throw new Error("Bu e-posta başka bir kullanıcıya ait.");
+    if (req.body.password && req.body.password.length < 6) throw new Error("Şifre en az 6 karakter olmalı.");
 
     user.name = req.body.name;
     user.surname = req.body.surname;
@@ -245,9 +322,18 @@ exports.post_editUser = async (req, res, next) => {
     // Şifre alanı boş bırakıldıysa eski şifre kalır
     if (req.body.password) user.password = await bcrypt.hash(req.body.password, 10);
 
-    await user.save(); // UPDATE users SET ... WHERE id = ...
+    await user.save(); // UPDATE users SET ... WHERE id = ...  (modeldeki validate kuralları burada da çalışır)
     res.redirect("/admin/list/users");
-  } catch (err) { next(err); }
+  } catch (err) {
+    // Hata olursa form mesajla ve girilen bilgilerle tekrar açılır
+    const category = await userCategory.findAll({ raw: true });
+    res.render("admin/edit-user", {
+      title: "Kullanıcı Düzelt", contentTitle: "Kullanıcı Düzelt", category,
+      message: { text: hataMesaji(err), class: "danger" },
+      data: { id: user.id, name: req.body.name, surname: req.body.surname, email: req.body.email,
+              usercategoryId: user.id === req.session.userid ? user.usercategoryId : Number(req.body.category) }
+    });
+  }
 };
 
 // POST /admin/delete/user → kullanıcı sil (kendini silemez)
@@ -263,7 +349,13 @@ exports.get_deleteUser = async (req, res, next) => {
     if (user) await user.destroy();
     res.redirect("/admin/list/users");
   } catch (err) {
-    next("Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.");
+    // onDelete: "RESTRICT" → kullanıcının haberi/fotoğrafı varsa veritabanı silmez (err.name = SequelizeForeignKeyConstraintError).
+    // Hata catch'te ele alınıp mesajla listeye dönülür (hocanın sunumu: İlişkisel Tablo Verilerini Silme).
+    if (err.name == "SequelizeForeignKeyConstraintError") {
+      req.session.message = { text: "Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.", class: "warning" };
+      return res.redirect("/admin/list/users");
+    }
+    next(err);
   }
 };
 
@@ -279,7 +371,12 @@ exports.post_deleteUser = async (req, res, next) => {
     if (user) await user.destroy();
     res.redirect("/admin/list/users");
   } catch (err) {
-    // Kullanıcının haberi/fotoğrafı varsa ilişki (RESTRICT) silmeye izin vermez → hata sayfası
-    next("Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.");
+    // onDelete: "RESTRICT" → kullanıcının haberi/fotoğrafı varsa veritabanı silmez (err.name = SequelizeForeignKeyConstraintError).
+    // Hata catch'te ele alınıp mesajla listeye dönülür (hocanın sunumu: İlişkisel Tablo Verilerini Silme).
+    if (err.name == "SequelizeForeignKeyConstraintError") {
+      req.session.message = { text: "Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.", class: "warning" };
+      return res.redirect("/admin/list/users");
+    }
+    next(err);
   }
 };

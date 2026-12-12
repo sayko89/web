@@ -50,7 +50,7 @@
       <div class="d-flex align-items-center gap-2">
         <% if (locals.isAuth) { %>
           <span class="navbar-text small me-1"><%= fullname %> <span class="badge vg-badge"><%= role %></span></span>
-          <% if (role === "Admin" || role === "Editör") { %><a class="btn btn-sm vg-btn-ghost" href="/admin">Admin paneli</a><% } %>
+          <% if (isAdmin || isModerator) { %><a class="btn btn-sm vg-btn-ghost" href="/admin">Admin paneli</a><% } %>
           <a class="btn btn-sm vg-btn-ghost" href="/auth/signout">Çıkış yap</a>
         <% } else { %>
           <a class="btn btn-sm vg-btn-sand" href="/auth/login">Giriş yap</a>

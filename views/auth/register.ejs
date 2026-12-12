@@ -1,0 +1,27 @@
+<%#
+  views/auth/register.ejs → /auth/register. controller/auth.js → getRegister / postRegister
+  (hocanın sunumu: views/auth/register.ejs). Kayıt olan kullanıcı Gözlemci rolüyle açılır.
+  values: hata olunca girilen bilgiler geri gelir (form boş kalmaz). Şifre güvenlik için geri gönderilmez.
+%>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<main class="container vg-page vg-login">
+  <div class="vg-card p-4">
+    <h1 class="vg-page-title mb-1">Gözlemci ol</h1>
+    <p class="small text-secondary">Vapurdan çektiğin fotoğrafları gönderebilmek için hesap aç.</p>
+    <% if (locals.message) { %><div class="alert alert-<%= message.class %> py-2"><%= message.text %></div><% } %>
+    <form method="post" action="" name="registerform">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="row g-3">
+        <div class="col-6"><label class="form-label" for="name">Ad</label><input class="form-control" id="name" name="name" value="<%= values.name || '' %>" required></div>
+        <div class="col-6"><label class="form-label" for="surname">Soyad</label><input class="form-control" id="surname" name="surname" value="<%= values.surname || '' %>" required></div>
+        <div class="col-12"><label class="form-label" for="email">E-posta</label><input type="email" class="form-control" id="email" name="email" value="<%= values.email || '' %>" autocomplete="username" required></div>
+        <div class="col-6"><label class="form-label" for="password">Şifre</label><input type="password" class="form-control" id="password" name="password" minlength="6" autocomplete="new-password" required></div>
+        <div class="col-6"><label class="form-label" for="password2">Şifre (tekrar)</label><input type="password" class="form-control" id="password2" name="password2" minlength="6" autocomplete="new-password" required></div>
+      </div>
+      <button class="btn vg-btn w-100 mt-3">Kayıt ol</button>
+    </form>
+    <p class="small text-center mt-3 mb-0">Hesabın var mı? <a href="/auth/login">Giriş yap</a></p>
+  </div>
+</main>
+<%- include("../partials/footer") %>

@@ -81,7 +81,7 @@ controller/              → Asıl işi yapan fonksiyonlar
   user.js    → ziyaretçi sayfaları, site haritası, gözlemci sayfaları
   auth.js    → giriş / çıkış
 views/                   → EJS sayfaları
-  partials/  user/  admin/  auth/  error.ejs  sitemap-xml.ejs
+  partials/  user/  admin/  auth/  error/ (404, 403, 500)  sitemap-xml.ejs
 public/                  → /static adresinden açılan dosyalar
   css/style.css
   images/fotogaleri/     → yüklenen resimler

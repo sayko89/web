@@ -1,0 +1,14 @@
+<%# views/partials/pagination.ejs → sayfa numaraları (hocanın sunumundaki pagination.ejs).
+    news-list.ejs include eder. totalPages ve currentPage controller/user.js → newsList'ten gelir.
+    Her link aynı adrese ?page=N ekler; controller bunu req.query.page ile okur. %>
+<% if (totalPages > 1) { %>
+  <nav aria-label="Sayfalar" class="mt-4">
+    <ul class="pagination">
+      <% for (let i = 1; i <= totalPages; i++) { %>
+        <li class="page-item <%= i == currentPage ? 'active' : '' %>">
+          <a class="page-link" href="?page=<%= i %>" <%= i == currentPage ? 'aria-current=page' : '' %>><%= i %></a>
+        </li>
+      <% } %>
+    </ul>
+  </nav>
+<% } %>

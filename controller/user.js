@@ -52,13 +52,31 @@ exports.homePage = async (req, res, next) => {
 // ---------------- HABERLER ----------------
 // GET /haberler → sadece aktif (isactive = true) haberler
 // ┌ SAVUNMA: newsList
-// │ Route     : GET /haberler   (routes/user.js)
-// │ Sonuç     : render → views/user/news-list.ejs
+// │ Route     : GET /haberler   ve   /haberler?page=2   (routes/user.js)
+// │ Sonuç     : render → views/user/news-list.ejs (+ partials/pagination.ejs)
 // └ CSRF token: form yok
+// SAYFALAMA (hocanın sunumu: Blog-List sayfalama, limit ve offset):
+//   size   = bir sayfada kaç haber (3)
+//   page   = adresteki ?page=  (yoksa 0. sayfa). Linkler 1'den başlar, biz 1 çıkarıyoruz.
+//   limit  = kaç kayıt getir   → SQL: LIMIT 3
+//   offset = kaç kaydı atla    → SQL: OFFSET 3 (2. sayfa için)
+//   findAndCountAll → hem o sayfanın kayıtlarını (rows) hem toplam kayıt sayısını (count) verir.
 exports.newsList = async (req, res, next) => {
+  const size = 3;
+  const page = req.query.page ? Number(req.query.page) - 1 : 0;
   try {
-    const news = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"], ["id", "DESC"]] });
-    res.render("user/news-list", { title: "Haberler", news });
+    const { rows, count } = await Anc.findAndCountAll({
+      where: { isactive: true },
+      order: [["createdAt", "DESC"], ["id", "DESC"]],
+      limit: size,
+      offset: page * size
+    });
+    res.render("user/news-list", {
+      title: "Haberler",
+      news: rows,
+      totalPages: Math.ceil(count / size), // toplam sayfa sayısı
+      currentPage: page + 1                // şu anki sayfa (1'den başlar)
+    });
   } catch (err) { next(err); }
 };
 

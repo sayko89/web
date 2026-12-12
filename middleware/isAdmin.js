@@ -15,7 +15,7 @@
 //   Kullanıcı tarafındaki karşılığı: middleware/isObserver.js, menülerdeki karşılığı: views/partials/navbar.ejs
 module.exports = (req, res, next) => {
   if (req.session.role !== "Admin") {
-    return res.status(403).render("error", {
+    return res.status(403).render("error/403", {
       title: "Yetkisiz Erişim",
       message: "Bu sayfaya sadece Admin rolündeki kullanıcılar girebilir."
     });

@@ -68,18 +68,18 @@ router.get("/", csrf, adminController.homePage); // hocanın projesinde de admin
 // ---------- Haberler (Duyuru-Haber modülü) ----------
 router.get("/list/anc", csrf, adminController.listAnc);
 router.get("/add/anc", csrf, adminController.get_addAnc);
-router.post("/add/anc", adminController.post_addAnc);
+router.post("/add/anc", csrf, adminController.post_addAnc); // hata olursa form tekrar render edilir → token lazım
 router.get("/edit/anc/:id", csrf, adminController.get_editAnc);
-router.post("/edit/anc/:id", adminController.post_editAnc);
+router.post("/edit/anc/:id", csrf, adminController.post_editAnc); // hata olursa form tekrar render edilir → token lazım
 router.get("/delete/anc/:id", adminController.get_deleteAnc);
 router.post("/delete/anc", adminController.post_deleteAnc);
 
 // ---------- Kullanıcılar (yetkilendirme) — sadece Admin ----------
 router.get("/list/users", isAdmin, csrf, adminController.listUser);
 router.get("/add/user", isAdmin, csrf, adminController.get_addUser);
-router.post("/add/user", isAdmin, adminController.post_addUser);
+router.post("/add/user", isAdmin, csrf, adminController.post_addUser); // hata olursa form tekrar render edilir → token lazım
 router.get("/edit/user/:id", isAdmin, csrf, adminController.get_editUser);
-router.post("/edit/user/:id", isAdmin, adminController.post_editUser);
+router.post("/edit/user/:id", isAdmin, csrf, adminController.post_editUser); // hata olursa form tekrar render edilir → token lazım
 router.get("/delete/user/:id", isAdmin, adminController.get_deleteUser);
 router.post("/delete/user", isAdmin, adminController.post_deleteUser);
 

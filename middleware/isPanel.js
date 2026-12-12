@@ -16,7 +16,7 @@
 module.exports = (req, res, next) => {
   const role = req.session.role;
   if (role !== "Admin" && role !== "Editör") {
-    return res.status(403).render("error", {
+    return res.status(403).render("error/403", {
       title: "Yetkisiz Erişim",
       message: "Admin paneline sadece Admin ve Editör rolündeki kullanıcılar girebilir."
     });

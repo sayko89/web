@@ -1,4 +1,4 @@
-<%# views/user/news-list.ejs → /haberler. controller/user.js → newsList "news" dizisini gönderir. %>
+<%# views/user/news-list.ejs → /haberler. controller/user.js → newsList "news" (o sayfanın haberleri), totalPages, currentPage gönderir. %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
 <main class="container vg-page">
@@ -17,5 +17,6 @@
       </li>
     <% }) %>
   </ul>
+  <%- include("../partials/pagination") %>
 </main>
 <%- include("../partials/footer") %>

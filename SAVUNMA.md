@@ -43,6 +43,7 @@ Her route dosyasının başında da **ADRES HARİTASI** var: tarayıcıdaki adre
 | `/gozlem/yukle` | routes/user.js (isAuth, isObserver, upload) | user.js → get_upload / post_upload | user/observer-upload.ejs | adreste `?_csrf=` |
 | `/profilim` | routes/user.js (isAuth, isObserver) | user.js → profile / post_changePassword | user/profile.ejs | gizli input |
 | `/auth/login` | routes/auth.js | auth.js → getLogin / postLogin | auth/login.ejs | gizli input |
+| `/auth/register` | routes/auth.js (csrf) | auth.js → getRegister / postRegister | auth/register.ejs | gizli input |
 | `/admin` | routes/admin.js (isAuth, isAdmin) | admin.js → homePage | admin/index.ejs | form yok |
 | `/admin/add/anc` | routes/admin.js | admin.js → get_addAnc / post_addAnc | admin/add-anc.ejs | gizli input |
 | `/admin/edit/anc/:id` | routes/admin.js | admin.js → get_editAnc / post_editAnc | admin/edit-anc.ejs | gizli input |
@@ -50,7 +51,7 @@ Her route dosyasının başında da **ADRES HARİTASI** var: tarayıcıdaki adre
 | `/admin/add/menu` | routes/admin.js | menu.js → get_addMenu / post_addMenu | admin/add-menu.ejs | gizli input |
 | `/admin/add/user` | routes/admin.js [isAdmin] | admin.js → get_addUser / post_addUser | admin/add-user.ejs | gizli input |
 | `/admin/edit/user/:id` | routes/admin.js [isAdmin] | admin.js → get_editUser / post_editUser | admin/edit-user.ejs | gizli input |
-| olmayan adres | — | index.js → 404 middleware'i | error.ejs | — |
+| olmayan adres | — | index.js → 404 middleware'i | error/404.ejs | — |
 
 ---
 
@@ -225,3 +226,40 @@ Gerek yok; hoca lokalde çalışmasını istiyor. `npm start` → `nodemon index
 1. Her gün 3 rastgele sayfa seç, yukarıdaki 4 adımı (Route → Controller → View → Token) **sesli** anlat.
 2. Bir arkadaşına ya da Claude'a "bu satır ne yapıyor, silinse ne olur?" diye rastgele satır sordur.
 3. Sunumda ilgili dosyayı VS Code'da açarken **Cmd + P** ile dosya adını yaz, **Cmd + Shift + O** ile fonksiyona atla.
+
+
+## 8. Hocanın sunumları → projede nerede?
+
+Hoca "bunu nerede yaptın?" diye sorarsa bu tablodan dosyayı aç.
+
+| Sunum / konu | Projede | Dosya |
+|---|---|---|
+| Sunum-3: Sequelize, `define`, `sync({alter:true})`, `create`, `findAll`, `findByPk`, `save`, `destroy` | Bütün CRUD işlemleri | `models/*.js`, `controller/admin.js` |
+| Sunum-3: Silme GET ve POST ile (iki yöntem) | Haber/kullanıcı silme penceresi: Linkli Evet / Post Evet | `views/admin/list-anc.ejs`, `get_deleteAnc`, `post_deleteAnc` |
+| Sunum-4: One-to-many (`hasMany` / `belongsTo`), foreignKey otomatik (`userId`, `usercategoryId`, `lineId`) | Rol–kullanıcı, kullanıcı–haber, hat–fotoğraf, menü–alt menü | `index.js` (İLİŞKİLER bölümü) |
+| Sunum-4: Controller ile route'ları sadeleştirme (MVC) | Her route bir controller fonksiyonu çağırır | `routes/*.js` → `controller/*.js` |
+| Sunum-4: onDelete RESTRICT, hata `err.name` ile catch'te ele alınıp mesajla listeye dönme | Fotoğrafı olan hat / haberi olan kullanıcı silinemez, uyarı çıkar | `gallery.js → post_deleteLine`, `admin.js → post_deleteUser` |
+| Sunum-4: Lazy loading (`countBlogs`, `getBlogs`) | Hat silmeden önce `line.countPhotos()` | `controller/gallery.js → post_deleteLine` |
+| Sunum-4: Eager loading (`include` = JOIN) | Haber listesinde yazar, kullanıcı listesinde rol, hat listesinde fotoğraflar | `admin.js → listAnc`, `listUser`, `gallery.js → listLine` |
+| Sunum-4: Slugify, SEO link, aynı url olmasın / url düzeltilebilsin | `/haber/:slug`, aynı başlık → `-2`, düzenlemede slug alanı | `helpers/slugfield.js → uniqueSlug`, `views/admin/edit-anc.ejs` |
+| Sunum-4: Sayfalama (`limit`, `offset`, pagination.ejs) | Haberler sayfası 3'er 3'er, `?page=2` | `user.js → newsList`, `views/partials/pagination.ejs` |
+| Sunum-5: Register (`register.ejs`, get/post), bcrypt | Gözlemci olarak kayıt ol | `auth.js → getRegister / postRegister`, `views/auth/register.ejs` |
+| Sunum-5: Cookie, "beni hatırla" | E-posta + şifre cookie'de, form dolu gelir | `auth.js → getLogin / postLogin`, `index.js → cookieParser()` |
+| Sunum-5: Session + connect-session-sequelize (Sessions tablosu) | Oturum MySQL'de | `middleware/config_Session.js` |
+| Sunum-5: `res.locals` (isAuth, fullname, isAdmin, isModerator) | Her EJS bu değişkenleri görür | `middleware/local.js` |
+| Sunum-5: Route koruma (`isAuth`, `?url=` ile geri dönme) | Giriş yapmadan panele girilemez | `middleware/isAuth.js`, `auth.js → postLogin` |
+| Sunum-5: Session ile sayfalar arası mesaj (`{ text, class }`) | "Email hatalı", "zaten kayıtlı", silme uyarıları | `req.session.message` → `delete req.session.message` |
+| Sunum-5: CSRF (`csurf`, `_csrf`, `csrf.js` sadece form GET'lerinde, dosya formunda `?_csrf=`) | Bütün formlar | `index.js`, `middleware/csrf.js`, `routes/*.js`, `add-photo.ejs` |
+| Sunum-5: Roller, `isAdmin` / `isModerator` middleware'leri, menülerin role göre değişmesi | Admin / Editör / Gözlemci; Editör = hocanın Moderator'ü | `middleware/isAdmin.js`, `isPanel.js`, `isObserver.js`, `partials/admin-top.ejs` |
+| Sunum-5: Kullanıcıya göre yetki (moderatör sadece kendi bloglarını görür) | Editör panelde sadece kendi haberlerini görür, düzenler, siler | `admin.js → listAnc` (`where`), `haberYetkisiVar` |
+| Sunum-6: Client-side validation | jQuery Validate | `views/admin/add-user.ejs`, `edit-user.ejs` |
+| Sunum-6: try içinde `throw`, catch'te formu mesaj ve eski değerlerle (values) tekrar render; POST route'una csrf | Haber ekle/düzelt, kullanıcı ekle/düzelt, kayıt ol | `admin.js → post_addAnc`, `post_addUser`; `routes/admin.js` |
+| Sunum-6: Model validation (`notEmpty`, `len`, `isEmail`, `msg`), `SequelizeValidationError` | Haber başlığı/metni, kullanıcı adı/soyadı/e-postası | `models/anc.js`, `models/users.js`, `admin.js → hataMesaji` |
+| Sunum-6: Ödev: hata olunca form boş gelmesin | Bütün formlar girilen bilgilerle geri gelir | `values` değişkeni |
+| Sunum-6: Global hata yönetimi `next(err)`, 500 ve 404 sayfaları | `views/error/404.ejs`, `500.ejs` (+ yetki için `403.ejs`) | `index.js` (404 ve hata middleware'leri) |
+
+**Bilerek yapmadıklarım (sorulursa):**
+- *Nodemailer ile mail ve şifre sıfırlama (Sunum-5):* Gmail uygulama şifresi gerektiriyor ve localde gösterilecek. Proje kriterlerinde yok.
+- *Many-to-many roller (Sunum-5):* Hocanın repodaki projesi gibi her kullanıcının tek rolü var (`usercategory`, one-to-many). Kriter "en az 3 rol" ve bu yapıyla sağlanıyor.
+- *Email'de `unique: true` (Sunum-6):* `sync({ alter: true })` MySQL'de her açılışta aynı unique index'i tekrar ekliyor; bu yüzden e-posta kontrolü controller'da `findAll` ile yapılıyor.
+- *Şifreyi `afterValidate` hook'unda hash'leme (Sunum-6):* Şifreyi controller'da `bcrypt.hash` ile hash'liyoruz (hocanın repodaki kodu gibi).

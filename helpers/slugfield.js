@@ -28,4 +28,22 @@ function slugField(str) {
   return slugify(str, options);
 }
 
+// ------------------------------------------------------------
+// AYNI SLUG OLMASIN (hocanın sunumu: "aynı isimde birden fazla başlık eklenirse url bilgileri aynı olacaktır.
+// Bu nedenle url düzeltilebilmeli ya da eklenirken aynı url veritabanında var mı kontrol edilmeli.")
+// uniqueSlug(Model, "kadikoy-hatti", haricId):
+//   "kadikoy-hatti" boşsa onu, doluysa "kadikoy-hatti-2", "kadikoy-hatti-3"... döndürür.
+//   haricId: düzenlenen kaydın kendi id'si (kendi slug'ıyla çakışmış sayılmasın diye).
+async function uniqueSlug(Model, slug, haricId) {
+  let aday = slug;
+  let sayac = 2;
+  while (true) {
+    const ayni = await Model.findAll({ where: { url: aday }, raw: true });
+    if (ayni.length == 0 || (ayni.length == 1 && ayni[0].id == haricId)) return aday;
+    aday = slug + "-" + sayac;
+    sayac++;
+  }
+}
+
 module.exports = slugField;
+module.exports.uniqueSlug = uniqueSlug;

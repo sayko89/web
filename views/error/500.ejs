@@ -1,0 +1,12 @@
+<%# views/error/500.ejs → Sunucu hatası sayfası (hocanın sunumu: Global (bir noktadan) hata yönetimi).
+    Controller'larda catch bloğunda next(err) yazılınca istek index.js'teki 4 parametreli
+    hata middleware'ine gelir, o da bu sayfayı err bilgisiyle render eder. %>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<main class="container vg-page text-center">
+  <h1 class="vg-page-title"><%= title %></h1>
+  <p class="text-secondary"><%= message %></p>
+  <% if (locals.err) { %><p class="small text-secondary">Hata türü (err.name): <code><%= err.name || "Error" %></code></p><% } %>
+  <a href="/" class="btn vg-btn mt-2">Ana sayfaya dön</a>
+</main>
+<%- include("../partials/footer") %>

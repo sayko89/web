@@ -12,7 +12,7 @@
 module.exports = (req, res, next) => {
   const role = req.session.role;
   if (role !== "Gözlemci" && role !== "Admin") {
-    return res.status(403).render("error", {
+    return res.status(403).render("error/403", {
       title: "Yetkisiz Erişim",
       message: "Bu sayfa sadece Gözlemci hesapları içindir."
     });

@@ -1,6 +1,7 @@
 <%#
   views/admin/add-user.ejs → /admin/add/user. controller/admin.js → get_addUser "category" (roller) gönderir.
   <select name="category"> → req.body.category → users.usercategoryId olarak kaydedilir.
+  values: hata olursa controller girilen bilgileri geri gönderir → form boş gelmez (hocanın sunumundaki ödev).
 %>
 <%- include("../partials/admin-top") %>
 <div class="vg-card p-4" style="max-width: 640px">
@@ -8,14 +9,14 @@
   <form method="post" name="userform" novalidate>
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div class="row g-3">
-      <div class="col-md-6"><label class="form-label" for="name">Ad</label><input class="form-control" id="name" name="name" required></div>
-      <div class="col-md-6"><label class="form-label" for="surname">Soyad</label><input class="form-control" id="surname" name="surname" required></div>
-      <div class="col-12"><label class="form-label" for="email">E-posta</label><input type="email" class="form-control" id="email" name="email" required></div>
+      <div class="col-md-6"><label class="form-label" for="name">Ad</label><input class="form-control" id="name" name="name" value="<%= values.name || '' %>" required></div>
+      <div class="col-md-6"><label class="form-label" for="surname">Soyad</label><input class="form-control" id="surname" name="surname" value="<%= values.surname || '' %>" required></div>
+      <div class="col-12"><label class="form-label" for="email">E-posta</label><input type="email" class="form-control" id="email" name="email" value="<%= values.email || '' %>" required></div>
       <div class="col-md-6"><label class="form-label" for="password">Şifre</label><input type="password" class="form-control" id="password" name="password" minlength="6" required></div>
       <div class="col-md-6">
         <label class="form-label" for="category">Rol</label>
         <select class="form-select" id="category" name="category">
-          <% category.forEach(c => { %><option value="<%= c.id %>"><%= c.categoryname %></option><% }) %>
+          <% category.forEach(c => { %><option value="<%= c.id %>" <%= c.id == values.category ? "selected" : "" %>><%= c.categoryname %></option><% }) %>
         </select>
       </div>
     </div>
