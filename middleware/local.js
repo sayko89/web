@@ -22,11 +22,11 @@ module.exports = async (req, res, next) => {
     res.locals.isAuth = req.session.isAuth || false;
     res.locals.fullname = req.session.fullname;
     res.locals.userid = req.session.userid;  // giriş yapan kullanıcının id'si (ör. kendi rolünü değiştirememesi için)
-    res.locals.role = req.session.role;
+    res.locals.role = req.session.role; // "Admin" | "Editör" | "Gözlemci" | undefined (ziyaretçi)
     // Rol bilgisi true/false olarak da her EJS'ye gider (hocanın sunumu: locals.js'te isAdmin, isModerator).
     // Editör bizim projede hocanın "Moderator" rolünün karşılığı.
     res.locals.isAdmin = req.session.role == "Admin";
-    res.locals.isModerator = req.session.role == "Editör"; // "Admin" | "Gözlemci" | undefined (ziyaretçi)
+    res.locals.isModerator = req.session.role == "Editör"; // hocanın Moderator rolünün bizdeki karşılığı
     res.locals.currentPath = req.path;
 
     res.locals.menus = await getMenuTree();
