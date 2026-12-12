@@ -20,11 +20,7 @@ exports.getLogin = (req, res) => {
   const message = req.session.message;
   delete req.session.message;
 
-  // BENİ HATIRLA (hocanın yöntemi): daha önce "beni hatırla" seçildiyse e-posta tarayıcıda cookie olarak duruyor.
-  // req.cookies → index.js'teki cookieParser() sayesinde dolu gelir. Form bu e-postayla önceden doldurulur.
-  const email = req.cookies.email;
-
-  res.render("auth/login", { title: "Giriş Yap", message: message, authInfo: { email: email } });
+  res.render("auth/login", { title: "Giriş Yap", message: message });
 };
 
 // ┌ SAVUNMA: postLogin
@@ -50,12 +46,15 @@ exports.postLogin = async (req, res, next) => {
       return res.redirect("login");
     }
 
-    const otuzGun = 1000 * 60 * 60 * 24 * 30; // ms
+    // 3) BENİ HATIRLA → giriş AÇIK KALSIN mı?
+    //    Oturumun kimliği tarayıcıda "connect.sid" cookie'sinde, içeriği MySQL'deki Sessions tablosunda durur.
+    //    İşaretliyse : cookie 30 gün yaşar → tarayıcı kapanıp açılsa da kullanıcı giriş yapmış olarak kalır.
+    //    İşaretsizse : expires = false → "oturum cookie'si" olur, tarayıcı kapanınca silinir → tekrar giriş gerekir.
+    //    (Checkbox işaretlenmezse formdan hiç gönderilmez → req.body.cbhatirla undefined olur.)
+    //    Şifre ya da e-posta tarayıcıya YAZILMAZ; tarayıcıda sadece rastgele oturum kimliği durur.
     if (req.body.cbhatirla == "1") {
-      res.cookie("email", email, { maxAge: otuzGun, httpOnly: true });
-      req.session.cookie.maxAge = otuzGun;
+      req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // 30 gün (ms)
     } else {
-      res.clearCookie("email");
       req.session.cookie.expires = false;
     }
 
