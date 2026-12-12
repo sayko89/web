@@ -16,6 +16,8 @@ const Line = require("../models/line");
 const Photo = require("../models/photo");
 const Users = require("../models/users");
 const slugField = require("../helpers/slugfield");
+const { uniqueSlug } = require("../helpers/slugfield");
+const hataMesaji = require("../helpers/hataMesaji");
 
 // ================= VAPUR HATLARI =================
 
@@ -41,9 +43,16 @@ exports.listLine = async (req, res, next) => {
 // └ CSRF token: list-line.ejs'teki ekle formunun _csrf'si
 exports.post_addLine = async (req, res, next) => {
   try {
-    await Line.create({ name: req.body.name, url: slugField(req.body.name) });
+    if (!req.body.name || req.body.name.trim() == "") throw new Error("Hat adı boş olamaz.");
+    // Aynı isimde hat varsa slug'ın sonuna -2 eklenir (galeri adresi /galeri/:slug tek olsun)
+    const url = await uniqueSlug(Line, slugField(req.body.name));
+    await Line.create({ name: req.body.name, url: url }); // modeldeki validate burada da çalışır
     res.redirect("/admin/list/line");
-  } catch (err) { next(err); }
+  } catch (err) {
+    // Form liste sayfasında olduğu için mesaj session ile taşınıp listeye dönülür (hocanın sunumu)
+    req.session.message = { text: hataMesaji(err), class: "danger" };
+    res.redirect("/admin/list/line");
+  }
 };
 
 // POST /admin/delete/line → hatta fotoğraf varsa silinmez (RESTRICT ilişkisi)
@@ -101,7 +110,8 @@ exports.listPhoto = async (req, res, next) => {
 exports.get_addPhoto = async (req, res, next) => {
   try {
     const lines = await Line.findAll({ order: [["name", "ASC"]] });
-    res.render("admin/add-photo", { title: "Fotoğraf Yükle", contentTitle: "Fotoğraf Yükle", lines });
+    // values: hata olursa post_addPhoto girilen başlığı ve hattı geri gönderir; ilk açılışta boş
+    res.render("admin/add-photo", { title: "Fotoğraf Yükle", contentTitle: "Fotoğraf Yükle", lines, values: {} });
   } catch (err) { next(err); }
 };
 
@@ -112,7 +122,10 @@ exports.get_addPhoto = async (req, res, next) => {
 // └ CSRF token: csurf req.query._csrf'yi kontrol eder (multipart olduğu için)
 exports.post_addPhoto = async (req, res, next) => {
   try {
-    if (!req.file) return next("Lütfen bir resim seçin.");
+    // Doğrulama (hocanın sunumu: throw → catch → formu mesajla tekrar aç)
+    if (req.fileValidationError) throw new Error(req.fileValidationError); // upload.js resim olmayan dosyayı reddetti
+    if (!req.file) throw new Error("Lütfen bir resim seçin.");
+    if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
     await Photo.create({
       title: req.body.title,
       filename: req.file.filename,
@@ -122,7 +135,15 @@ exports.post_addPhoto = async (req, res, next) => {
       userId: req.session.userid
     });
     res.redirect("/admin/list/photo");
-  } catch (err) { next(err); }
+  } catch (err) {
+    if (req.file) fs.unlink(req.file.path, () => {}); // kayıt olmadıysa diske yazılan dosyayı da sil
+    const lines = await Line.findAll({ order: [["name", "ASC"]] });
+    res.render("admin/add-photo", {
+      title: "Fotoğraf Yükle", contentTitle: "Fotoğraf Yükle", lines,
+      message: { text: hataMesaji(err), class: "danger" },
+      values: { title: req.body.title, lineId: req.body.lineId }
+    });
+  }
 };
 
 // POST /admin/approve/photo → gözlemcinin yüklediği fotoğrafı onayla

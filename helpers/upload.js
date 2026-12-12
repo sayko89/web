@@ -37,8 +37,13 @@ const storage = multer.diskStorage({
 // Sadece resim dosyalarına izin ver
 function fileFilter(req, file, cb) {
   const izinli = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  if (izinli.includes(file.mimetype)) cb(null, true);
-  else cb(new Error("Sadece resim dosyası yükleyebilirsiniz (jpg, png, webp, gif)."));
+  if (izinli.includes(file.mimetype)) {
+    cb(null, true); // kabul et → req.file dolar
+  } else {
+    // Reddet ama hata fırlatma: controller bu notu görüp formu mesajla tekrar açar (Validation kalıbı)
+    req.fileValidationError = "Sadece resim dosyası yükleyebilirsiniz (jpg, png, webp, gif).";
+    cb(null, false); // dosya kaydedilmez, req.file boş kalır
+  }
 }
 
 const upload = multer({

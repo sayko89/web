@@ -3,13 +3,15 @@
   controller/user.js → sitemap "tree" gönderir: menüler + altlarına haberler ve vapur hatları.
   Hiçbir link buraya elle yazılmadı: hepsi veritabanından geliyor (DİNAMİK).
   İç içe <ul> listeleri CSS ile ağaç görünümüne çevriliyor (public/css/style.css → .vg-tree).
+  Alttaki "XML site haritası" bölümü: hocanın istediği gibi /sitemap.xml HAM XML olarak gösterilmez.
+  Sayfanın sonundaki script dosyayı fetch ile alır, DOMParser ile ayrıştırır (parse eder) ve her <loc>'u tabloya satır yapar.
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
 <main class="container vg-page">
   <h1 class="vg-page-title">Site Haritası</h1>
   <p class="vg-lead">Sitedeki tüm sayfalar. Yeni bir menü, haber veya vapur hattı eklendiğinde bu harita kendiliğinden güncellenir.
-    Arama motorları için: <a href="/sitemap.xml">sitemap.xml</a></p>
+</p>
 
   <div class="vg-tree-wrap">
     <ul class="vg-tree">
@@ -32,5 +34,40 @@
       </li>
     </ul>
   </div>
+
+  <section class="mt-5" aria-labelledby="xml-baslik">
+    <h2 id="xml-baslik" class="h4 fw-bold">XML site haritası</h2>
+    <p class="text-secondary small mb-3">
+      Arama motorları <code>/sitemap.xml</code> dosyasını okur. Aşağıdaki tablo o dosyanın ayrıştırılmış hali:
+      <span id="xml-sayi"></span>
+    </p>
+    <div class="vg-card p-0">
+      <table class="table table-sm mb-0">
+        <thead><tr><th class="ps-3">#</th><th>Adres (loc)</th></tr></thead>
+        <tbody id="xml-satirlar"><tr><td colspan="2" class="ps-3 text-secondary">Yükleniyor…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 </main>
+<script>
+  // 1) /sitemap.xml dosyasını iste  2) metni DOMParser ile XML belgesine çevir (ayrıştır)
+  // 3) her <loc> etiketinin içindeki adresi tabloya bir satır olarak yaz
+  fetch("/sitemap.xml")
+    .then(response => response.text())
+    .then(text => {
+      const xml = new DOMParser().parseFromString(text, "application/xml");
+      const locs = xml.getElementsByTagName("loc");
+      const tbody = document.getElementById("xml-satirlar");
+      tbody.innerHTML = "";
+      for (let i = 0; i < locs.length; i++) {
+        const adres = locs[i].textContent;
+        const tr = document.createElement("tr");
+        const no = document.createElement("td"); no.className = "ps-3 text-secondary"; no.textContent = i + 1;
+        const td = document.createElement("td");
+        const a = document.createElement("a"); a.href = adres; a.textContent = adres;
+        td.appendChild(a); tr.appendChild(no); tr.appendChild(td); tbody.appendChild(tr);
+      }
+      document.getElementById("xml-sayi").textContent = locs.length + " adres.";
+    });
+</script>
 <%- include("../partials/footer") %>

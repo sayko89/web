@@ -14,6 +14,8 @@ const { getMenuTree } = require("../helpers/menuTree");
 const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const Users = require("../models/users");
 const userCategory = require("../models/usercategory");
+const fs = require("fs");
+const hataMesaji = require("../helpers/hataMesaji");
 
 // ---------------- ANA SAYFA ----------------
 // GET /  → slider için son fotoğraflar + son 3 haber
@@ -203,7 +205,7 @@ exports.sitemapXml = async (req, res, next) => {
 exports.get_upload = async (req, res, next) => {
   try {
     const lines = await Line.findAll({ order: [["name", "ASC"]] });
-    res.render("user/observer-upload", { title: "Gözlem Yükle", lines });
+    res.render("user/observer-upload", { title: "Gözlem Yükle", lines, values: {} });
   } catch (err) { next(err); }
 };
 
@@ -214,7 +216,10 @@ exports.get_upload = async (req, res, next) => {
 // └ CSRF token: csurf req.query._csrf'yi kontrol eder
 exports.post_upload = async (req, res, next) => {
   try {
-    if (!req.file) return next("Lütfen bir resim seçin.");
+    // Doğrulama (hocanın sunumu: throw → catch → formu mesajla tekrar aç)
+    if (req.fileValidationError) throw new Error(req.fileValidationError); // upload.js resim olmayan dosyayı reddetti
+    if (!req.file) throw new Error("Lütfen bir resim seçin.");
+    if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
     await Photo.create({
       title: req.body.title,
       filename: req.file.filename,
@@ -225,7 +230,15 @@ exports.post_upload = async (req, res, next) => {
     });
     req.session.message = { text: "Gözleminiz alındı. Admin onayından sonra galeride yayınlanacak.", class: "success" };
     res.redirect("/gozlemlerim");
-  } catch (err) { next(err); }
+  } catch (err) {
+    if (req.file) fs.unlink(req.file.path, () => {}); // kayıt olmadıysa diske yazılan dosyayı da sil
+    const lines = await Line.findAll({ order: [["name", "ASC"]] });
+    res.render("user/observer-upload", {
+      title: "Gözlem Yükle", lines,
+      message: { text: hataMesaji(err), class: "danger" },
+      values: { title: req.body.title, lineId: req.body.lineId }
+    });
+  }
 };
 
 // GET /gozlemlerim → giriş yapan kullanıcının kendi yüklediği fotoğraflar

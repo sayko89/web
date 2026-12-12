@@ -12,6 +12,7 @@
 const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const Users = require("../models/users");
 const userCategory = require("../models/usercategory");
+const hataMesaji = require("../helpers/hataMesaji");
 
 // ┌ SAVUNMA: getLogin
 // │ Route     : GET /auth/login   (routes/auth.js)
@@ -129,11 +130,9 @@ exports.postRegister = async (req, res, next) => {
     res.redirect("/auth/login");
   } catch (err) {
     // Hata olursa form mesajla ve girilen bilgilerle tekrar açılır (form tekrar render edildiği için POST route'unda da csrf var)
-    let text = err.message;
-    if (err.name == "SequelizeValidationError") text = err.errors.map(e => e.message).join(" ");
     res.render("auth/register", {
       title: "Kayıt Ol",
-      message: { text: text, class: "danger" },
+      message: { text: hataMesaji(err), class: "danger" },
       values: { name: req.body.name, surname: req.body.surname, email: req.body.email }
     });
   }

@@ -100,6 +100,8 @@ güncellenen oturumları sayıyor. Çıkış yapınca oturum silindiği için sa
 Menüler koda yazılmadı, `menus` tablosunda duruyor. `helpers/menuTree.js` onları ağaca çeviriyor,
 `controller/user.js → buildSitemap` Haberler'in altına haberleri, Galeri'nin altına hatları ekliyor. Admin yeni
 bir menü, haber veya hat eklediğinde hiçbir kod değişmeden haritada görünüyor. Aynı veriden `/sitemap.xml` de üretiliyor.
+Hoca XML'in ham gösterilmemesini istedi: site haritası sayfasının altındaki script `/sitemap.xml`'i `fetch` ile alıp
+`DOMParser` ile ayrıştırıyor ve her `<loc>`'u tabloya satır yapıyor (`views/user/sitemap.ejs` sonu).
 
 **Resim nereye kaydediliyor?**
 `helpers/upload.js` (multer) dosyayı `public/images/fotogaleri/` klasörüne kaydediyor. Veritabanına (`photos`) sadece
@@ -157,7 +159,7 @@ içinde `req.session.isAuth = true` ile yazılıyor.
 **"Hangi satırda yetkilendirme yapıyorsun?"**
 `middleware/isPanel.js` (panele kim girebilir: Admin + Editör) ve `middleware/isAdmin.js` (sadece Admin: kullanıcılar, menüler)
 içindeki `if` satırlarında. `routes/admin.js`'te `router.use(isAuth, isPanel)` tüm panele, `isAdmin` ise kullanıcı ve menü satırlarına bağlı. Gözlemci sayfaları için `middleware/isObserver.js`,
-menülerde gösterme/gizleme için `views/partials/navbar.ejs` içindeki `if (role === ...)`.
+menülerde gösterme/gizleme için `views/partials/navbar.ejs` içindeki `if (isAdmin || isModerator)` ve `if (role === "Gözlemci" ...)` (değişkenler `middleware/local.js`'ten).
 
 **"En az 3 rol" — hangileri?** (veritabanında 3 rol + giriş yapmamış ziyaretçi)
 1. **Ziyaretçi:** giriş yapmamış; haberler, galeri, site haritası.
@@ -166,7 +168,7 @@ menülerde gösterme/gizleme için `views/partials/navbar.ejs` içindeki `if (ro
 4. **Admin:** her şey; menüler, kullanıcı ekleme ve rol atama dahil.
 Roller `usercategories` tablosunda (Admin, Editör, Gözlemci); kullanıcıya `usercategoryId` ile bağlı (association).
 Kontrol: `routes/admin.js` → `router.use(isAuth, isPanel)` panele Admin + Editör'ü alır; kullanıcı/menü satırlarındaki
-`isAdmin` Editör'ü durdurur. Gözlemci sayfalarında `isObserver`. Kenar menüde `if (role === "Admin")`.
+`isAdmin` Editör'ü durdurur. Gözlemci sayfalarında `isObserver`. Kenar menüde `if (isAdmin)` (`partials/admin-top.ejs`).
 
 **"Beni hatırla nasıl çalışıyor?"** (derste gösterilen yöntemin aynısı)
 1. `views/auth/login.ejs`: checkbox `name="cbhatirla" value="1"`.
@@ -199,7 +201,7 @@ Ek soru gelirse: "Gerçek bir sitede şifre cookie'ye düz metin yazılmaz; bura
 
 **"Kullanıcı ekleme formunda doğrulama nerede?"**
 İki yerde: tarayıcıda **jQuery Validate** (`add-user.ejs` sonundaki `$("form[name='userform']").validate({ rules, messages })`,
-jQuery ve eklenti `partials/admin-top.ejs`'te yükleniyor) ve sunucuda controller (`post_addUser`: e-posta var mı → `req.session.message`).
+jQuery ve eklenti `partials/admin-top.ejs`'te yükleniyor) ve sunucuda: modelde `validate` kuralları (`models/users.js`) + controller'da `throw` (`post_addUser`: e-posta var mı, şifre 6 karakter mi). Hata olursa catch bloğu formu mesajla ve girilen bilgilerle tekrar açar.
 
 **"Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"**
 Gönderim: `controller/user.js → homePage` içinde `Photo.findAll(...)` ile son 5 onaylı fotoğraf alınıyor, `res.render("user/index", { photos })`.
@@ -241,9 +243,9 @@ Hoca "bunu nerede yaptın?" diye sorarsa bu tablodan dosyayı aç.
 | Sunum-4: onDelete RESTRICT, hata `err.name` ile catch'te ele alınıp mesajla listeye dönme | Fotoğrafı olan hat / haberi olan kullanıcı silinemez, uyarı çıkar | `gallery.js → post_deleteLine`, `admin.js → post_deleteUser` |
 | Sunum-4: Lazy loading (`countBlogs`, `getBlogs`) | Hat silmeden önce `line.countPhotos()` | `controller/gallery.js → post_deleteLine` |
 | Sunum-4: Eager loading (`include` = JOIN) | Haber listesinde yazar, kullanıcı listesinde rol, hat listesinde fotoğraflar | `admin.js → listAnc`, `listUser`, `gallery.js → listLine` |
-| Sunum-4: Slugify, SEO link, aynı url olmasın / url düzeltilebilsin | `/haber/:slug`, aynı başlık → `-2`, düzenlemede slug alanı | `helpers/slugfield.js → uniqueSlug`, `views/admin/edit-anc.ejs` |
+| Sunum-4: Slugify, SEO link, aynı url olmasın / url düzeltilebilsin | Haber, menü ve hatta aynı ad → `-2`; haber düzenlemede slug alanı | `helpers/slugfield.js → uniqueSlug`, `views/admin/edit-anc.ejs` |
 | Sunum-4: Sayfalama (`limit`, `offset`, pagination.ejs) | Haberler sayfası 3'er 3'er, `?page=2` | `user.js → newsList`, `views/partials/pagination.ejs` |
-| Sunum-5: Register (`register.ejs`, get/post), bcrypt | Gözlemci olarak kayıt ol | `auth.js → getRegister / postRegister`, `views/auth/register.ejs` |
+| Sunum-5: Register (`register.ejs`, get/post), bcrypt, navbar'da Kayıt ol / Giriş | Gözlemci olarak kayıt ol | `auth.js → getRegister / postRegister`, `views/auth/register.ejs` |
 | Sunum-5: Cookie, "beni hatırla" | E-posta + şifre cookie'de, form dolu gelir | `auth.js → getLogin / postLogin`, `index.js → cookieParser()` |
 | Sunum-5: Session + connect-session-sequelize (Sessions tablosu) | Oturum MySQL'de | `middleware/config_Session.js` |
 | Sunum-5: `res.locals` (isAuth, fullname, isAdmin, isModerator) | Her EJS bu değişkenleri görür | `middleware/local.js` |
@@ -253,8 +255,9 @@ Hoca "bunu nerede yaptın?" diye sorarsa bu tablodan dosyayı aç.
 | Sunum-5: Roller, `isAdmin` / `isModerator` middleware'leri, menülerin role göre değişmesi | Admin / Editör / Gözlemci; Editör = hocanın Moderator'ü | `middleware/isAdmin.js`, `isPanel.js`, `isObserver.js`, `partials/admin-top.ejs` |
 | Sunum-5: Kullanıcıya göre yetki (moderatör sadece kendi bloglarını görür) | Editör panelde sadece kendi haberlerini görür, düzenler, siler | `admin.js → listAnc` (`where`), `haberYetkisiVar` |
 | Sunum-6: Client-side validation | jQuery Validate | `views/admin/add-user.ejs`, `edit-user.ejs` |
-| Sunum-6: try içinde `throw`, catch'te formu mesaj ve eski değerlerle (values) tekrar render; POST route'una csrf | Haber ekle/düzelt, kullanıcı ekle/düzelt, kayıt ol | `admin.js → post_addAnc`, `post_addUser`; `routes/admin.js` |
+| Sunum-6: try içinde `throw`, catch'te formu mesaj ve eski değerlerle (values) tekrar render; POST route'una csrf | Haber, kullanıcı, menü ekle/düzelt; hat ekle; fotoğraf ve gözlem yükleme; kayıt ol | `admin.js → post_addAnc`, `post_addUser`; `routes/admin.js` |
 | Sunum-6: Model validation (`notEmpty`, `len`, `isEmail`, `msg`), `SequelizeValidationError` | Haber başlığı/metni, kullanıcı adı/soyadı/e-postası | `models/anc.js`, `models/users.js`, `admin.js → hataMesaji` |
+| Sunum-6: Custom validation (modelde kendi fonksiyonun) | Menünün sabit linki `/` ile başlamalı | `models/menu.js → siteIciLink` |
 | Sunum-6: Ödev: hata olunca form boş gelmesin | Bütün formlar girilen bilgilerle geri gelir | `values` değişkeni |
 | Sunum-6: Global hata yönetimi `next(err)`, 500 ve 404 sayfaları | `views/error/404.ejs`, `500.ejs` (+ yetki için `403.ejs`) | `index.js` (404 ve hata middleware'leri) |
 
@@ -263,3 +266,18 @@ Hoca "bunu nerede yaptın?" diye sorarsa bu tablodan dosyayı aç.
 - *Many-to-many roller (Sunum-5):* Hocanın repodaki projesi gibi her kullanıcının tek rolü var (`usercategory`, one-to-many). Kriter "en az 3 rol" ve bu yapıyla sağlanıyor.
 - *Email'de `unique: true` (Sunum-6):* `sync({ alter: true })` MySQL'de her açılışta aynı unique index'i tekrar ekliyor; bu yüzden e-posta kontrolü controller'da `findAll` ile yapılıyor.
 - *Şifreyi `afterValidate` hook'unda hash'leme (Sunum-6):* Şifreyi controller'da `bcrypt.hash` ile hash'liyoruz (hocanın repodaki kodu gibi).
+
+**9 Aralık dersinde hocanın kriter kriter söyledikleri → projede**
+
+| Hocanın sözü | Projede |
+|---|---|
+| Site map ağaç gibi, menü eklenince kendiliğinden gelmeli | Menü tablosundan üretiliyor, admin menü ekleyince haritada ve XML'de görünüyor |
+| XML sitemap artı puan ama ham gösterilmemeli, ayrıştırılmalı | `/sitemap.xml` + site haritası sayfasında `DOMParser` ile tablo |
+| Sayaç veritabanında ve IP kontrollü (2–3 saat) | `visitors` tablosu, aynı IP 3 saat içinde sayılmaz (`middleware/visitor.js`) |
+| Online sayısı anlık, biri çıkınca düşmeli | Son 5 dakikada hareket eden oturumlar (`Sessions` tablosu); çıkış yapınca hemen düşer |
+| Haber: admin panelinden ekle, sil, düzelt | `/admin/list/anc` |
+| Resim dosya olarak yüklenmeli, link değil; klasöre kaydedilip DB'de adı/yolu | multer → `public/images/fotogaleri`, `photos` tablosunda `filename` ve `path` |
+| Galeri basit olmamalı: tıklayınca büyüsün, slider olabilir | GLightbox (tıklayınca büyür) + ana sayfada Bootstrap carousel |
+| Tek sayfa olmaz, admin paneli şart; en az 3 kullanıcı türü; yetkili kullanıcıya 1–2 ekstra menü; admin kullanıcı ekler, roller kategoriyle | Admin / Editör / Gözlemci (+ ziyaretçi); Gözlemci'ye 3 menü; `usercategories` tablosu |
+| POST edilen bütün formlarda CSRF | 16 formun hepsinde `_csrf` (dosya formlarında `?_csrf=`) |
+| Slug sadece kullanıcı tarafında | `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug`; admin tarafı id ile |

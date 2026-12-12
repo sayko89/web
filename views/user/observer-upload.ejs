@@ -3,21 +3,25 @@
   Dosya yükleyen form için iki şart:
     1) enctype="multipart/form-data"  → yoksa dosya sunucuya gitmez
     2) CSRF token adreste (?_csrf=...) → multipart formlarda csurf body'yi okuyamadığı için
+
+  message/values: dosya seçilmezse, resim değilse ya da başlık boşsa controller formu mesajla ve
+  girilen başlık/hatla tekrar açar. Dosya güvenlik gereği tarayıcıda yeniden seçilmelidir.
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
 <main class="container vg-page vg-narrow">
   <h1 class="vg-page-title">Gözlem Yükle</h1>
   <p class="vg-lead">Vapurdan çektiğin deniz yüzeyi fotoğrafını gönder. Admin onayından sonra galeride yayınlanır.</p>
+  <% if (locals.message) { %><div class="alert alert-<%= message.class %>"><%= message.text %></div><% } %>
   <form method="post" action="/gozlem/yukle?_csrf=<%= csrfToken %>" enctype="multipart/form-data" class="vg-card p-4">
     <div class="mb-3">
       <label class="form-label" for="title">Başlık</label>
-      <input class="form-control" id="title" name="title" required placeholder="Örn. Sabah seferinde yüzey">
+      <input class="form-control" id="title" name="title" value="<%= values.title || '' %>" required placeholder="Örn. Sabah seferinde yüzey">
     </div>
     <div class="mb-3">
       <label class="form-label" for="lineId">Vapur hattı</label>
       <select class="form-select" id="lineId" name="lineId" required>
-        <% lines.forEach(l => { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+        <% lines.forEach(l => { %><option value="<%= l.id %>" <%= l.id == values.lineId ? "selected" : "" %>><%= l.name %></option><% }) %>
       </select>
     </div>
     <div class="mb-3">

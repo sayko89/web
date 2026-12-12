@@ -4,15 +4,19 @@
     enctype="multipart/form-data" → dosyanın sunucuya gitmesi için ŞART
     name="image"                  → routes/admin.js'teki upload.single("image") ile aynı isim olmalı
     action="...?_csrf=..."        → multipart formda CSRF token adreste gönderilir (index.js'teki açıklama)
+
+  message/values: dosya seçilmezse, resim değilse ya da başlık boşsa controller formu mesajla ve
+  girilen başlık/hatla tekrar açar. Dosya güvenlik gereği tarayıcıda yeniden seçilmelidir.
 %>
 <%- include("../partials/admin-top") %>
 <div class="vg-card p-4" style="max-width: 640px">
+  <% if (locals.message) { %><div class="alert alert-<%= message.class %>"><%= message.text %></div><% } %>
   <form method="post" action="/admin/add/photo?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
-    <div class="mb-3"><label class="form-label" for="title">Başlık</label><input class="form-control" id="title" name="title" required></div>
+    <div class="mb-3"><label class="form-label" for="title">Başlık</label><input class="form-control" id="title" name="title" value="<%= values.title || '' %>" required></div>
     <div class="mb-3">
       <label class="form-label" for="lineId">Vapur hattı</label>
       <select class="form-select" id="lineId" name="lineId" required>
-        <% lines.forEach(l => { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+        <% lines.forEach(l => { %><option value="<%= l.id %>" <%= l.id == values.lineId ? "selected" : "" %>><%= l.name %></option><% }) %>
       </select>
     </div>
     <div class="mb-3">

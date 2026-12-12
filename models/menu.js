@@ -24,9 +24,20 @@ const { DataTypes } = require("sequelize");
 const db = require("../data/db");
 
 const Menu = db.define("menu", {
-  title: { type: DataTypes.STRING(100), allowNull: false },
+  // validate: kayıt veritabanına gitmeden önce Sequelize kontrol eder (hocanın sunumu: Model Validations)
+  title: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: { msg: "Menü adı boş olamaz." } } },
   url: { type: DataTypes.STRING(150), allowNull: false },    // slug (ör. "hakkimizda")
-  link: { type: DataTypes.STRING(150), allowNull: true },    // sabit adres (ör. "/haberler"), boş olabilir
+  link: {
+    type: DataTypes.STRING(150),
+    allowNull: true, // sabit adres (ör. "/haberler"), boş olabilir
+    validate: {
+      // ÖZEL (custom) doğrulama fonksiyonu (hocanın sunumu: Custom Validations):
+      // kural bozulursa throw → Sequelize bunu SequelizeValidationError'a çevirir
+      siteIciLink(value) {
+        if (value && !value.startsWith("/")) throw new Error("Sabit link / ile başlamalı (ör. /galeri).");
+      }
+    }
+  },
   content: { type: DataTypes.TEXT, allowNull: true },        // içerik sayfasının metni
   sort: { type: DataTypes.INTEGER, defaultValue: 0 },        // menüdeki sırası (küçük olan önce)
   isactive: { type: DataTypes.BOOLEAN, defaultValue: true }
