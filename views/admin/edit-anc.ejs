@@ -2,6 +2,9 @@
   views/admin/edit-anc.ejs → /admin/edit/anc/:id. controller/admin.js → get_editAnc "data" (eski haber) gönderir.
   Form, add-anc ile aynı; sadece value'lar eski veriyle dolu.
   id adresteki :id'den alınır (req.params.id), bu yüzden gizli id alanına gerek yok.
+  Yazan kişi: controller "users" listesini gönderir. Her kullanıcı bir <option> olur;
+  haberin userId'si hangi kullanıcıya eşitse o "selected" gelir → açılır listede şu anki yazan seçili görünür.
+  Değiştirilirse req.body.user → post_editAnc → anc.userId.
 %>
 <%- include("../partials/admin-top") %>
 <div class="vg-card p-4" style="max-width: 900px">
@@ -15,6 +18,14 @@
     <div class="mb-3">
       <label class="form-label" for="editor">Metin</label>
       <textarea id="editor" name="explain"><%= data.exp %></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="user">Yazan kişi</label>
+      <select name="user" id="user" class="form-select">
+        <% users.forEach(element => { %>
+          <option value="<%= element.id %>" <%= element.id == data.userId ? "selected" : "" %>><%= element.name + " " + element.surname %></option>
+        <% }) %>
+      </select>
     </div>
     <div class="form-check mb-3">
       <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= data.isactive ? "checked" : "" %>>
