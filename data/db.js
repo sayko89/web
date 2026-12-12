@@ -19,7 +19,12 @@ const config = require("./config");
 const db = new Sequelize(config.database, config.user, config.password, {
   host: config.host,
   dialect: config.dialect,
-  logging: false // true yaparsan Sequelize'ın ürettiği SQL sorgularını terminalde görürsün
+  logging: false, // true yaparsan Sequelize'ın ürettiği SQL sorgularını terminalde görürsün
+  // MySQL 8+ şifreyi "caching_sha2_password" yöntemiyle kontrol ediyor. MySQL yeniden başlayınca
+  // (bilgisayar kapanıp açılınca) ilk girişte sunucunun açık anahtarı gerekiyor; mysql2'nin yeni
+  // sürümleri bunu varsayılan olarak almıyor ve bağlantı hata veriyordu. MySQL kendi bilgisayarımızda
+  // (localhost) çalıştığı için anahtarı almasına izin veriyoruz.
+  dialectOptions: { allowPublicKeyRetrieval: true }
 });
 
 // Bağlantıyı test eden fonksiyon.
