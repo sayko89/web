@@ -179,6 +179,13 @@ Görmek için: F12 → Application → Cookies → localhost:3000 → `email`, `
 Oturumun kendisi (giriş yapıldı mı?) ayrı: `connect.sid` cookie'si + MySQL'deki **Sessions** tablosu.
 Ek soru gelirse: "Gerçek bir sitede şifre cookie'ye düz metin yazılmaz; burada dersteki örneği uyguladım."
 
+**"Haberi kimin yazdığını nasıl değiştiriyorsun?"** (dersteki edit-anc'in aynısı)
+1. `controller/admin.js → get_editAnc`: `Users.findAll({ raw: true })` ile bütün kullanıcılar alınır, `users` olarak sayfaya gönderilir.
+2. `views/admin/edit-anc.ejs`: `users.forEach` ile her kullanıcı bir `<option>` olur;
+   `element.id == data.userId ? "selected"` → haberi şu an kim yazdıysa açılır listede o seçili gelir.
+3. `post_editAnc`: `anc.userId = req.body.user` → `anc.save()` ile UPDATE.
+4. Liste sayfasında yazan kişi `include: Users` (JOIN) ile geliyor → `item.user.name`. Bu, index.js'teki `Anc.belongsTo(Users)` ilişkisi sayesinde.
+
 **"Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"**
 Gönderim: `controller/user.js → homePage` içinde `Photo.findAll(...)` ile son 5 onaylı fotoğraf alınıyor, `res.render("user/index", { photos })`.
 Alım: `views/user/index.ejs` içinde `photos.forEach` ile her fotoğraf bir `carousel-item` oluyor; `p.path` resmin yolu,

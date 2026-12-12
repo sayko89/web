@@ -94,7 +94,9 @@ exports.get_editAnc = async (req, res, next) => {
   try {
     const data = await Anc.findByPk(req.params.id); // findByPk = primary key (id) ile bul
     if (!data) return next("Haber bulunamadı");
-    res.render("admin/edit-anc", { title: "Haber Düzelt", contentTitle: "Haber Düzelt", data });
+    // Yazan kişi açılır listesi için bütün kullanıcılar (hocanın get_editAnc'i gibi)
+    const users = await Users.findAll({ raw: true });
+    res.render("admin/edit-anc", { title: "Haber Düzelt", contentTitle: "Haber Düzelt", data: data, users: users });
   } catch (err) { next(err); }
 };
 
@@ -110,6 +112,7 @@ exports.post_editAnc = async (req, res, next) => {
     anc.title = req.body.title;
     anc.exp = req.body.explain;
     anc.isactive = req.body.isActive ? true : false;
+    anc.userId = req.body.user; // açılır listeden seçilen yazan kişi (select name="user")
     anc.url = slugField(req.body.title); // başlık değiştiyse slug da değişsin
     await anc.save(); // UPDATE ancs SET ... WHERE id = ...
     res.redirect("/admin/list/anc");
