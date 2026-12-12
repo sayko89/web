@@ -86,9 +86,9 @@ router.post("/delete/user", isAdmin, adminController.post_deleteUser);
 // ---------- Menüler (dinamik site haritası) — sadece Admin ----------
 router.get("/list/menu", isAdmin, csrf, menuController.listMenu);
 router.get("/add/menu", isAdmin, csrf, menuController.get_addMenu);
-router.post("/add/menu", isAdmin, menuController.post_addMenu);
+router.post("/add/menu", isAdmin, csrf, menuController.post_addMenu); // hata olursa form tekrar render edilir → token lazım
 router.get("/edit/menu/:id", isAdmin, csrf, menuController.get_editMenu);
-router.post("/edit/menu/:id", isAdmin, menuController.post_editMenu);
+router.post("/edit/menu/:id", isAdmin, csrf, menuController.post_editMenu); // hata olursa form tekrar render edilir → token lazım
 router.post("/delete/menu", isAdmin, menuController.post_deleteMenu);
 
 // ---------- Vapur hatları ----------
@@ -100,7 +100,7 @@ router.post("/delete/line", galleryController.post_deleteLine);
 router.get("/list/photo", csrf, galleryController.listPhoto);
 router.get("/add/photo", csrf, galleryController.get_addPhoto);
 // upload.single("image") → önce dosyayı klasöre kaydeder (req.file), sonra controller çalışır
-router.post("/add/photo", upload.single("image"), galleryController.post_addPhoto);
+router.post("/add/photo", upload.single("image"), csrf, galleryController.post_addPhoto); // hata olursa form tekrar render edilir → token lazım
 router.post("/approve/photo", galleryController.post_approvePhoto);
 router.post("/delete/photo", galleryController.post_deletePhoto);
 

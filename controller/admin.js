@@ -24,23 +24,7 @@ const Visitor = require("../models/visitor");
 const slugField = require("../helpers/slugfield");
 const { uniqueSlug } = require("../helpers/slugfield");
 
-// Hata nesnesinden kullanıcıya gösterilecek mesajı çıkarır (hocanın sunumu: Error Handling).
-//   SequelizeValidationError → modeldeki validate kurallarının msg'leri (err.errors listesi)
-//   throw new Error("...")    → bizim if kontrollerimizin mesajı
-// KULLANICIYA GÖRE YETKİLENDİRME (hocanın sunumu: Admin tüm blogları, moderatör sadece kendi bloglarını görür)
-// Admin her habere dokunabilir; Editör sadece kendi yazdığı habere.
-function haberYetkisiVar(req, anc) {
-  return req.session.role == "Admin" || anc.userId == req.session.userid;
-}
-
-function hataMesaji(err) {
-  if (err.name == "SequelizeValidationError") {
-    let msg = "";
-    for (const e of err.errors) msg += e.message + " "; // her hatanın mesajını biriktir
-    return msg.trim();
-  }
-  return err.message;
-}
+const hataMesaji = require("../helpers/hataMesaji"); // hata nesnesinden kullanıcı mesajı çıkarır
 
 // ---------------- ANA SAYFA (istatistikler) ----------------
 // ┌ SAVUNMA: homePage

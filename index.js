@@ -110,6 +110,13 @@ app.use((err, req, res, next) => {
       message: "Güvenlik doğrulaması (CSRF) başarısız oldu. Sayfayı yenileyip tekrar deneyin."
     });
   }
+  if (err.code === "LIMIT_FILE_SIZE") { // multer: dosya 5 MB'tan büyük (helpers/upload.js → limits)
+    return res.status(400).render("error/500", {
+      title: "Dosya Çok Büyük",
+      message: "Yüklenen resim en fazla 5 MB olabilir. Geri dönüp daha küçük bir dosya seçin.",
+      err: err
+    });
+  }
   // Diğer bütün hatalar → 500 sayfası
   res.status(500).render("error/500", {
     title: "Bir Hata Oluştu",

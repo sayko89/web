@@ -47,7 +47,7 @@ router.get("/sitemap.xml", userController.sitemapXml);
 // ---------- Gözlemci sayfaları (giriş + rol kontrolü) ----------
 // Sıra: önce giriş yapmış mı (isAuth), sonra rolü uygun mu (isObserver), sonra controller
 router.get("/gozlem/yukle", isAuth, isObserver, csrf, userController.get_upload);
-router.post("/gozlem/yukle", isAuth, isObserver, upload.single("image"), userController.post_upload);
+router.post("/gozlem/yukle", isAuth, isObserver, upload.single("image"), csrf, userController.post_upload); // hata olursa form tekrar render edilir
 router.get("/gozlemlerim", isAuth, isObserver, userController.myPhotos);
 router.get("/profilim", isAuth, isObserver, csrf, userController.profile);
 router.post("/profilim/sifre", isAuth, isObserver, userController.post_changePassword);
