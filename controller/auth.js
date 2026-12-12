@@ -20,7 +20,12 @@ exports.getLogin = (req, res) => {
   const message = req.session.message;
   delete req.session.message;
 
-  res.render("auth/login", { title: "Giriş Yap", message: message });
+  // BENİ HATIRLA: kullanıcı daha önce "beni hatırla" demişse kayıtlı cookie bilgileri elde ediliyor.
+  // req.cookies → index.js'teki cookieParser() sayesinde dolu gelir.
+  const email = req.cookies.email;
+  const password = req.cookies.password;
+
+  res.render("auth/login", { title: "Giriş Yap", message: message, authInfo: { email: email, password: password } });
 };
 
 // ┌ SAVUNMA: postLogin
@@ -46,16 +51,19 @@ exports.postLogin = async (req, res, next) => {
       return res.redirect("login");
     }
 
-    // 3) BENİ HATIRLA → giriş AÇIK KALSIN mı?
-    //    Oturumun kimliği tarayıcıda "connect.sid" cookie'sinde, içeriği MySQL'deki Sessions tablosunda durur.
-    //    İşaretliyse : cookie 30 gün yaşar → tarayıcı kapanıp açılsa da kullanıcı giriş yapmış olarak kalır.
-    //    İşaretsizse : expires = false → "oturum cookie'si" olur, tarayıcı kapanınca silinir → tekrar giriş gerekir.
+    // 3) BENİ HATIRLA (hocanın yöntemi)
+    //    Kullanıcı "beni hatırla" seçeneğini seçmişse e-posta ve şifreyi cookie olarak tarayıcıya yaz.
+    //    Bir sonraki girişte getLogin bu cookie'leri okur ve formu doldurur.
     //    (Checkbox işaretlenmezse formdan hiç gönderilmez → req.body.cbhatirla undefined olur.)
-    //    Şifre ya da e-posta tarayıcıya YAZILMAZ; tarayıcıda sadece rastgele oturum kimliği durur.
     if (req.body.cbhatirla == "1") {
-      req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // 30 gün (ms)
+      res.cookie("email", req.body.email);
+      res.cookie("password", req.body.password);
     } else {
-      req.session.cookie.expires = false;
+      // Daha önce "beni hatırla" seçilmiş ama şimdi işaret kaldırılmışsa cookie'leri sil
+      if (req.cookies.email != undefined && req.cookies.password != undefined) {
+        res.clearCookie("email");
+        res.clearCookie("password");
+      }
     }
 
     // 4) Doğruysa oturuma bilgileri yaz. Artık her istekte req.session'dan okunabilir.
