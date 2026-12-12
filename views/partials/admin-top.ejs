@@ -26,9 +26,12 @@
       <a class="nav-link" href="/admin/list/anc"><i class="bi bi-newspaper"></i> Haberler</a>
       <a class="nav-link" href="/admin/list/photo"><i class="bi bi-images"></i> Fotoğraflar</a>
       <a class="nav-link" href="/admin/list/line"><i class="bi bi-signpost-split"></i> Vapur Hatları</a>
-      <a class="nav-link" href="/admin/list/menu"><i class="bi bi-diagram-3"></i> Menüler</a>
+      <%# Menü ve kullanıcı yönetimi sadece Admin'e görünür (Editör göremez; adresleri de isAdmin ile korunuyor) %>
+      <% if (role === "Admin") { %>
       <div class="vg-sidebar-label">Yönetim</div>
+      <a class="nav-link" href="/admin/list/menu"><i class="bi bi-diagram-3"></i> Menüler</a>
       <a class="nav-link" href="/admin/list/users"><i class="bi bi-people"></i> Kullanıcılar</a>
+      <% } %>
       <div class="vg-sidebar-label">Site</div>
       <a class="nav-link" href="/" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Siteyi görüntüle</a>
       <a class="nav-link" href="/auth/logout"><i class="bi bi-door-open"></i> Çıkış</a>

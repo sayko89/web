@@ -10,6 +10,7 @@
 //
 // Giriş bilgileri:
 //   Admin    → admin@vapurgoz.com    / 123456
+//   Editör   → editor@vapurgoz.com   / 123456
 //   Gözlemci → gozlemci@vapurgoz.com / 123456
 // ============================================================
 
@@ -29,6 +30,7 @@ async function populate() {
   // ---------- 1) ROLLER ----------
   // create = build + save (tek adımda ekler)
   const adminRole = await userCategory.create({ categoryname: "Admin" });
+  const editorRole = await userCategory.create({ categoryname: "Editör" });
   const observerRole = await userCategory.create({ categoryname: "Gözlemci" });
 
   // ---------- 2) KULLANICILAR ----------
@@ -37,6 +39,10 @@ async function populate() {
   const admin = await Users.create({
     name: "Safiye", surname: "Özkan", email: "admin@vapurgoz.com",
     password: await bcrypt.hash("123456", 10), usercategoryId: adminRole.id
+  });
+  await Users.create({
+    name: "Ece", surname: "Editör", email: "editor@vapurgoz.com",
+    password: await bcrypt.hash("123456", 10), usercategoryId: editorRole.id
   });
   const observer = await Users.create({
     name: "Deniz", surname: "Gözcü", email: "gozlemci@vapurgoz.com",

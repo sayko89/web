@@ -4,8 +4,9 @@
 // Tablo adı: usercategories
 // Kayıtlar (models/dummy-data.js ekler):
 //   1 → Admin     : admin paneline girer, her şeyi yönetir
-//   2 → Gözlemci  : kullanıcı tarafında giriş yapar, ekstra menüleri görür
-// 3. kullanıcı türü "Ziyaretçi"dir: giriş yapmamış herkes. Tabloda kaydı yoktur.
+//   2 → Editör    : admin paneline girer ama sadece haber ve fotoğrafları yönetir
+//   3 → Gözlemci  : kullanıcı tarafında giriş yapar, ekstra menüleri görür
+// 4. kullanıcı türü "Ziyaretçi"dir: giriş yapmamış herkes. Tabloda kaydı yoktur.
 //
 // İlişki (index.js'te kurulur): Bir rolün çok kullanıcısı olur
 //   userCategory.hasMany(Users) → users tablosuna "usercategoryId" kolonu eklenir.

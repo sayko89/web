@@ -36,6 +36,7 @@ Node.js + Express + EJS + MySQL (Sequelize). Klasör yapısı ve dosya isimleri,
 | Rol | E-posta | Şifre |
 |---|---|---|
 | Admin | admin@vapurgoz.com | 123456 |
+| Editör | editor@vapurgoz.com | 123456 |
 | Gözlemci | gozlemci@vapurgoz.com | 123456 |
 | Ziyaretçi | (giriş yapmadan) | — |
 
@@ -60,7 +61,8 @@ models/                  → Tablolar (her dosya bir tablo)
 middleware/              → İstek ile controller arasında çalışan fonksiyonlar
   config_Session.js      → oturum (MySQL'de saklanır)
   isAuth.js              → giriş yapmış mı?
-  isAdmin.js             → rolü Admin mi?
+  isPanel.js             → admin paneline girebilir mi? (Admin + Editör)
+  isAdmin.js             → rolü Admin mi? (kullanıcılar, menüler)
   isObserver.js          → rolü Gözlemci mi?
   csrf.js                → CSRF token'ını sayfalara gönderir
   visitor.js             → ziyaretçi sayacı (aynı IP 3 saat içinde tekrar sayılmaz)
@@ -119,7 +121,7 @@ Tarayıcı ──► index.js
 | **Duyuru-Haber** | `models/anc.js`, `controller/admin.js` (ekle/düzelt/sil), `/haberler`, `/haber/:slug` |
 | **Resim Galerisi** | `helpers/upload.js` (multer), `models/photo.js`, `controller/gallery.js`, `views/user/gallery.ejs` (lightbox + hat filtresi), ana sayfada slider |
 | **Şifreleme** | `bcryptjs` (bcrypt ile aynı kullanım, Windows'ta kurulum sorunu çıkarmaz) |
-| **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isAdmin)`), 3 kullanıcı türü: Admin, Gözlemci (giriş yapınca "Gözlem yükle", "Gözlemlerim" ve "Profilim" açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
+| **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isAdmin)`), 4 kullanıcı türü: Admin (her şey), Editör (admin panelinde sadece haber ve fotoğraf), Gözlemci (giriş yapınca "Gözlem yükle", "Gözlemlerim" ve "Profilim" açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
 | **CSRF** | `csurf` (index.js) + `middleware/csrf.js`; tüm POST formlarında `_csrf` (dosya yükleme formlarında adreste) |
 | **Slugify** | `helpers/slugfield.js`; kullanıcı tarafı linkleri: `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug` |
 

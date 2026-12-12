@@ -5,7 +5,7 @@
        { label: "Haber", value: stats.news, icon: "newspaper", href: "/admin/list/anc" },
        { label: "Yayındaki fotoğraf", value: stats.photos, icon: "images", href: "/admin/list/photo" },
        { label: "Onay bekleyen gözlem", value: stats.pending, icon: "hourglass-split", href: "/admin/list/photo" },
-       { label: "Kullanıcı", value: stats.users, icon: "people", href: "/admin/list/users" },
+       { label: "Kullanıcı", value: stats.users, icon: "people", href: role === "Admin" ? "/admin/list/users" : "/admin" },
        { label: "Toplam ziyaretçi", value: stats.visitors, icon: "bar-chart", href: "/admin" },
        { label: "Şu an online", value: onlineCount, icon: "broadcast", href: "/admin" }
      ]; %>
@@ -23,8 +23,10 @@
   <div class="d-flex gap-2 flex-wrap">
     <a href="/admin/add/anc" class="btn vg-btn btn-sm"><i class="bi bi-plus"></i> Haber ekle</a>
     <a href="/admin/add/photo" class="btn vg-btn btn-sm"><i class="bi bi-upload"></i> Fotoğraf yükle</a>
+    <% if (role === "Admin") { %>
     <a href="/admin/add/menu" class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus"></i> Menü ekle</a>
     <a href="/admin/add/user" class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-plus"></i> Kullanıcı ekle</a>
+    <% } %>
   </div>
 </div>
 <%- include("../partials/admin-bottom") %>

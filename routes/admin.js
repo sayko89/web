@@ -4,9 +4,10 @@
 // index.js'te app.use("/admin", adminRouter) ile bağlandı.
 // Yani buradaki "/list/anc" tarayıcıda "/admin/list/anc" olur.
 //
-// router.use(isAuth, isAdmin) → bu dosyadaki TÜM adreslerden önce çalışır:
+// router.use(isAuth, isPanel) → bu dosyadaki TÜM adreslerden önce çalışır:
 //   1) isAuth : giriş yapılmamışsa → /auth/login
-//   2) isAdmin: rolü Admin değilse → 403 "Yetkisiz Erişim"
+//   2) isPanel: rolü Admin veya Editör değilse → 403 "Yetkisiz Erişim"
+// Kullanıcı ve menü adreslerinde ayrıca isAdmin var: oralara sadece Admin girer (Editör giremez).
 // (Hoca isAuth'u her satıra tek tek yazıyordu; router.use ile hiçbirini unutmayız.)
 //
 // Kalıp: router.METOD("adres", [ara middleware], controller.fonksiyon)
@@ -14,7 +15,7 @@
 // ============================================================
 
 // SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
-// Hepsinden önce: isAuth + isAdmin (aşağıdaki router.use satırı)
+// Hepsinden önce: isAuth + isPanel (aşağıdaki router.use satırı). [isAdmin] yazanlar sadece Admin içindir.
 //   GET  /admin                     → adminController.homePage
 //   GET  /admin/list/anc            → adminController.listAnc
 //   GET  /admin/add/anc             → adminController.get_addAnc
@@ -22,16 +23,16 @@
 //   GET  /admin/edit/anc/:id        → adminController.get_editAnc
 //   POST /admin/edit/anc/:id        → adminController.post_editAnc
 //   POST /admin/delete/anc          → adminController.post_deleteAnc
-//   GET  /admin/list/users          → adminController.listUser
-//   GET  /admin/add/user            → adminController.get_addUser
-//   POST /admin/add/user            → adminController.post_addUser
-//   POST /admin/delete/user         → adminController.post_deleteUser
-//   GET  /admin/list/menu           → menuController.listMenu
-//   GET  /admin/add/menu            → menuController.get_addMenu
-//   POST /admin/add/menu            → menuController.post_addMenu
-//   GET  /admin/edit/menu/:id       → menuController.get_editMenu
-//   POST /admin/edit/menu/:id       → menuController.post_editMenu
-//   POST /admin/delete/menu         → menuController.post_deleteMenu
+//   GET  /admin/list/users          → adminController.listUser   [isAdmin]
+//   GET  /admin/add/user            → adminController.get_addUser   [isAdmin]
+//   POST /admin/add/user            → adminController.post_addUser   [isAdmin]
+//   POST /admin/delete/user         → adminController.post_deleteUser   [isAdmin]
+//   GET  /admin/list/menu           → menuController.listMenu   [isAdmin]
+//   GET  /admin/add/menu            → menuController.get_addMenu   [isAdmin]
+//   POST /admin/add/menu            → menuController.post_addMenu   [isAdmin]
+//   GET  /admin/edit/menu/:id       → menuController.get_editMenu   [isAdmin]
+//   POST /admin/edit/menu/:id       → menuController.post_editMenu   [isAdmin]
+//   POST /admin/delete/menu         → menuController.post_deleteMenu   [isAdmin]
 //   GET  /admin/list/line           → galleryController.listLine
 //   POST /admin/add/line            → galleryController.post_addLine
 //   POST /admin/delete/line         → galleryController.post_deleteLine
@@ -50,10 +51,11 @@ const adminController = require("../controller/admin");
 const menuController = require("../controller/menu");
 const galleryController = require("../controller/gallery");
 const isAuth = require("../middleware/isAuth");
+const isPanel = require("../middleware/isPanel");
 const isAdmin = require("../middleware/isAdmin");
 const upload = require("../helpers/upload");
 
-router.use(isAuth, isAdmin);
+router.use(isAuth, isPanel);
 
 // ---------- Panel ana sayfası ----------
 router.get("/", adminController.homePage);
@@ -66,19 +68,19 @@ router.get("/edit/anc/:id", adminController.get_editAnc);
 router.post("/edit/anc/:id", adminController.post_editAnc);
 router.post("/delete/anc", adminController.post_deleteAnc);
 
-// ---------- Kullanıcılar (yetkilendirme) ----------
-router.get("/list/users", adminController.listUser);
-router.get("/add/user", adminController.get_addUser);
-router.post("/add/user", adminController.post_addUser);
-router.post("/delete/user", adminController.post_deleteUser);
+// ---------- Kullanıcılar (yetkilendirme) — sadece Admin ----------
+router.get("/list/users", isAdmin, adminController.listUser);
+router.get("/add/user", isAdmin, adminController.get_addUser);
+router.post("/add/user", isAdmin, adminController.post_addUser);
+router.post("/delete/user", isAdmin, adminController.post_deleteUser);
 
-// ---------- Menüler (dinamik site haritası) ----------
-router.get("/list/menu", menuController.listMenu);
-router.get("/add/menu", menuController.get_addMenu);
-router.post("/add/menu", menuController.post_addMenu);
-router.get("/edit/menu/:id", menuController.get_editMenu);
-router.post("/edit/menu/:id", menuController.post_editMenu);
-router.post("/delete/menu", menuController.post_deleteMenu);
+// ---------- Menüler (dinamik site haritası) — sadece Admin ----------
+router.get("/list/menu", isAdmin, menuController.listMenu);
+router.get("/add/menu", isAdmin, menuController.get_addMenu);
+router.post("/add/menu", isAdmin, menuController.post_addMenu);
+router.get("/edit/menu/:id", isAdmin, menuController.get_editMenu);
+router.post("/edit/menu/:id", isAdmin, menuController.post_editMenu);
+router.post("/delete/menu", isAdmin, menuController.post_deleteMenu);
 
 // ---------- Vapur hatları ----------
 router.get("/list/line", galleryController.listLine);
