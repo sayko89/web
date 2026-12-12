@@ -6,7 +6,8 @@
   Role göre değişen kısım (hocanın "3 kullanıcı türü" şartı):
     Ziyaretçi (giriş yok) → "Giriş" butonu
     Gözlemci              → "Gözlem yükle" + "Gözlemlerim" + "Profilim" ekstra menüleri (3 özellik)
-    Admin                 → ekstra menüler + "Admin Paneli"
+    Editör                → "Admin paneli" (sadece haber ve fotoğraf yönetimi)
+    Admin                 → ekstra menüler + "Admin paneli" (her şey)
 %>
 <nav class="navbar navbar-expand-lg navbar-dark vg-nav sticky-top">
   <div class="container">
@@ -49,7 +50,7 @@
       <div class="d-flex align-items-center gap-2">
         <% if (locals.isAuth) { %>
           <span class="navbar-text small me-1"><%= fullname %> <span class="badge vg-badge"><%= role %></span></span>
-          <% if (role === "Admin") { %><a class="btn btn-sm vg-btn-ghost" href="/admin">Admin paneli</a><% } %>
+          <% if (role === "Admin" || role === "Editör") { %><a class="btn btn-sm vg-btn-ghost" href="/admin">Admin paneli</a><% } %>
           <a class="btn btn-sm vg-btn-ghost" href="/auth/logout">Çıkış yap</a>
         <% } else { %>
           <a class="btn btn-sm vg-btn-sand" href="/auth/login">Giriş yap</a>

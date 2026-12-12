@@ -24,7 +24,7 @@ exports.getLogin = (req, res) => {
 
 // ┌ SAVUNMA: postLogin
 // │ Route     : POST /auth/login   (routes/auth.js)
-// │ Sonuç     : redirect → url varsa oraya, Admin ise /admin, değilse /
+// │ Sonuç     : redirect → url varsa oraya, Admin/Editör ise /admin, değilse /
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.postLogin = async (req, res, next) => {
   try {
@@ -65,11 +65,11 @@ exports.postLogin = async (req, res, next) => {
     req.session.isAuth = true;
     req.session.userid = user.id;
     req.session.fullname = user.name + " " + user.surname;
-    req.session.role = user.usercategory.categoryname; // "Admin" veya "Gözlemci"
+    req.session.role = user.usercategory.categoryname; // "Admin", "Editör" veya "Gözlemci"
 
     // 5) Yönlendir: isAuth bizi bir sayfadan buraya getirdiyse oraya, yoksa role göre
     if (url) return res.redirect(url);
-    if (req.session.role === "Admin") return res.redirect("/admin");
+    if (req.session.role === "Admin" || req.session.role === "Editör") return res.redirect("/admin");
     return res.redirect("/");
   } catch (err) {
     next(err);

@@ -153,15 +153,18 @@ böylece her controller'da tek tek göndermemize gerek kalmıyor.
 içinde `req.session.isAuth = true` ile yazılıyor.
 
 **"Hangi satırda yetkilendirme yapıyorsun?"**
-`middleware/isAdmin.js` içindeki `if (req.session.role !== "Admin")` satırında. Bu middleware `routes/admin.js`'in başındaki
-`router.use(isAuth, isAdmin)` ile tüm admin adreslerine bağlı. Gözlemci sayfaları için `middleware/isObserver.js`,
+`middleware/isPanel.js` (panele kim girebilir: Admin + Editör) ve `middleware/isAdmin.js` (sadece Admin: kullanıcılar, menüler)
+içindeki `if` satırlarında. `routes/admin.js`'te `router.use(isAuth, isPanel)` tüm panele, `isAdmin` ise kullanıcı ve menü satırlarına bağlı. Gözlemci sayfaları için `middleware/isObserver.js`,
 menülerde gösterme/gizleme için `views/partials/navbar.ejs` içindeki `if (role === ...)`.
 
-**"En az 3 rol" — hangileri?**
+**"En az 3 rol" — hangileri?** (veritabanında 3 rol + giriş yapmamış ziyaretçi)
 1. **Ziyaretçi:** giriş yapmamış; haberler, galeri, site haritası.
-2. **Gözlemci (şifreyle giren kullanıcı):** giriş yapınca kullanıcı tarafında 3 özellik açılır: *Gözlem yükle*, *Gözlemlerim* ve *Profilim* (gözlem istatistikleri + şifre değiştirme).
-3. **Admin:** admin paneli; haber, fotoğraf, hat, menü ve kullanıcı yönetimi, rol atama.
-Roller `usercategories` tablosunda; kullanıcıya `usercategoryId` ile bağlı (association).
+2. **Gözlemci:** giriş yapınca kullanıcı tarafında 3 özellik açılır: *Gözlem yükle*, *Gözlemlerim*, *Profilim*.
+3. **Editör:** admin paneline girer ama sadece haberleri, fotoğrafları ve hatları yönetir; kullanıcı ve menü sayfaları ona kapalı.
+4. **Admin:** her şey; menüler, kullanıcı ekleme ve rol atama dahil.
+Roller `usercategories` tablosunda (Admin, Editör, Gözlemci); kullanıcıya `usercategoryId` ile bağlı (association).
+Kontrol: `routes/admin.js` → `router.use(isAuth, isPanel)` panele Admin + Editör'ü alır; kullanıcı/menü satırlarındaki
+`isAdmin` Editör'ü durdurur. Gözlemci sayfalarında `isObserver`. Kenar menüde `if (role === "Admin")`.
 
 **"Beni hatırla nasıl çalışıyor?"**
 `views/auth/login.ejs`'teki `name="remember"` checkbox'ı. İşaretliyse `controller/auth.js → postLogin` oturum cookie'sinin
