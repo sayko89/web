@@ -1,0 +1,11 @@
+<%# views/error/403.ejs → "Yetkisiz erişim" sayfası.
+    middleware/isAdmin.js, isPanel.js, isObserver.js rolü uymayan kullanıcıyı buraya düşürür.
+    index.js'teki hata middleware'i de CSRF token'ı geçersizse (EBADCSRFTOKEN) bunu açar. %>
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<main class="container vg-page text-center">
+  <h1 class="vg-page-title"><%= title %></h1>
+  <p class="text-secondary"><%= message %></p>
+  <a href="/" class="btn vg-btn mt-2">Ana sayfaya dön</a>
+</main>
+<%- include("../partials/footer") %>

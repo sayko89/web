@@ -90,8 +90,9 @@ app.use("/", userRouter);       // geri kalan her şey → routes/user.js
 
 // ---------------- 5) 404 MIDDLEWARE ----------------
 // Yukarıdaki router'ların hiçbiri isteği karşılamadıysa buraya düşer.
+// (Hocanın sunumundaki app.use("*", ...) ile aynı iş: hiçbir route eşleşmezse çalışır.)
 app.use((req, res) => {
-  res.status(404).render("error", {
+  res.status(404).render("error/404", {
     title: "Kaynağa Ulaşılamıyor",
     message: "Aradığınız sayfa bulunamadı."
   });
@@ -101,16 +102,19 @@ app.use((req, res) => {
 // 4 parametre (err, req, res, next) olduğu için Express bunu HATA yakalayıcı olarak tanır.
 // Controller'larda next(err) yazınca istek doğrudan buraya gelir.
 app.use((err, req, res, next) => {
-  console.log("Hata:", err);
-  if (err.code === "EBADCSRFTOKEN") {
-    return res.status(403).render("error", {
+  console.log("Hatamız=", err); // hocanın index.js'indeki gibi hatayı terminale yaz
+  // err.name / err.code ile hatanın türü ayırt edilir (hocanın sunumu: Error Handling)
+  if (err.code === "EBADCSRFTOKEN") { // csurf: token yok ya da yanlış
+    return res.status(403).render("error/403", {
       title: "Geçersiz Form",
       message: "Güvenlik doğrulaması (CSRF) başarısız oldu. Sayfayı yenileyip tekrar deneyin."
     });
   }
-  res.status(400).render("error", {
+  // Diğer bütün hatalar → 500 sayfası
+  res.status(500).render("error/500", {
     title: "Bir Hata Oluştu",
-    message: err.message || err // next("mesaj") ile gelen yazı ya da Error nesnesinin mesajı
+    message: err.message || err, // next("mesaj") ile gelen yazı ya da Error nesnesinin mesajı
+    err: err
   });
 });
 

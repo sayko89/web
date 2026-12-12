@@ -5,6 +5,8 @@
 //   GET  /auth/login   → getLogin   (formu göster)
 //   POST /auth/login   → postLogin  (e-posta + şifre kontrolü)
 //   GET  /auth/signout → signout    (oturumu sil)
+//   GET  /auth/register → getRegister  (kayıt formu)
+//   POST /auth/register → postRegister (yeni Gözlemci hesabı)
 // ============================================================
 
 const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
@@ -82,6 +84,58 @@ exports.postLogin = async (req, res, next) => {
     return res.redirect("/");
   } catch (err) {
     next(err);
+  }
+};
+
+// ---------------- KAYIT OL (hocanın sunumu: Authentication → User Register) ----------------
+// Siteye kayıt olan herkes "Gözlemci" rolüyle açılır (fotoğraf yükleyebilir, panele giremez).
+// Admin ve Editör hesaplarını sadece Admin, panelden açar.
+
+// ┌ SAVUNMA: getRegister
+// │ Route     : GET /auth/register   (routes/auth.js, csrf middleware'i ekli)
+// │ Sonuç     : render → views/auth/register.ejs
+// └ CSRF token: formdaki gizli _csrf
+exports.getRegister = (req, res) => {
+  res.render("auth/register", { title: "Kayıt Ol", values: {} });
+};
+
+// ┌ SAVUNMA: postRegister
+// │ Route     : POST /auth/register   (routes/auth.js)
+// │ Sonuç     : başarılı → redirect /auth/login (session message ile "kayıt tamam")
+// │             e-posta zaten kayıtlı → redirect /auth/login (session message ile uyarı)
+// │             doğrulama hatası → register.ejs girilen bilgilerle tekrar render
+// └ CSRF token: csurf req.body._csrf'yi kontrol eder
+exports.postRegister = async (req, res, next) => {
+  try {
+    // Kullanıcı zaten kayıtlıysa login sayfasına yönlendir. redirect ile parametre gönderilemediği için
+    // mesaj SESSION ile taşınır (hocanın sunumu: Sayfalar Arasında Bilgi Taşıma).
+    const user = await Users.findAll({ where: { email: req.body.email }, raw: true });
+    if (user.length > 0) {
+      req.session.message = { text: "Bu e-posta zaten kayıtlı. Giriş yapabilirsiniz.", class: "warning" };
+      return res.redirect("/auth/login");
+    }
+    if (!req.body.password || req.body.password.length < 6) throw new Error("Şifre en az 6 karakter olmalı.");
+    if (req.body.password != req.body.password2) throw new Error("Şifreler aynı değil.");
+
+    const role = await userCategory.findAll({ where: { categoryname: "Gözlemci" }, raw: true });
+    await Users.create({ // modeldeki validate kuralları (ad, soyad, e-posta) burada çalışır
+      name: req.body.name,
+      surname: req.body.surname,
+      email: req.body.email,
+      password: await bcrypt.hash(req.body.password, 10),
+      usercategoryId: role[0].id
+    });
+    req.session.message = { text: "Kaydınız tamamlandı. Şimdi giriş yapabilirsiniz.", class: "success" };
+    res.redirect("/auth/login");
+  } catch (err) {
+    // Hata olursa form mesajla ve girilen bilgilerle tekrar açılır (form tekrar render edildiği için POST route'unda da csrf var)
+    let text = err.message;
+    if (err.name == "SequelizeValidationError") text = err.errors.map(e => e.message).join(" ");
+    res.render("auth/register", {
+      title: "Kayıt Ol",
+      message: { text: text, class: "danger" },
+      values: { name: req.body.name, surname: req.body.surname, email: req.body.email }
+    });
   }
 };
 

@@ -9,6 +9,8 @@
 //   GET  /auth/login                → authController.getLogin
 //   POST /auth/login                → authController.postLogin
 //   GET  /auth/signout              → authController.signout
+//   GET  /auth/register             → authController.getRegister
+//   POST /auth/register             → authController.postRegister
 // Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
 // ============================================================
 
@@ -20,5 +22,7 @@ const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalar�
 router.get("/login", csrf, authController.getLogin);
 router.post("/login", authController.postLogin);
 router.get("/signout", authController.signout);
+router.get("/register", csrf, authController.getRegister);
+router.post("/register", csrf, authController.postRegister); // hata olursa form tekrar render edilir → token lazım
 
 module.exports = router;

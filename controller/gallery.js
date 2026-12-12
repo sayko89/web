@@ -26,8 +26,11 @@ const slugField = require("../helpers/slugfield");
 // └ CSRF token: ekle ve sil formlarında gizli _csrf
 exports.listLine = async (req, res, next) => {
   try {
+    const message = req.session.message; // silme hatası gibi mesajlar (bir kere gösterilip silinir)
+    delete req.session.message;
+    // EAGER LOADING: include → tek sorguda (JOIN) hatlar + fotoğrafları birlikte gelir
     const data = await Line.findAll({ include: { model: Photo, attributes: ["id"] }, order: [["name", "ASC"]] });
-    res.render("admin/list-line", { title: "Vapur Hatları", contentTitle: "Vapur Hatları", data });
+    res.render("admin/list-line", { title: "Vapur Hatları", contentTitle: "Vapur Hatları", data, message });
   } catch (err) { next(err); }
 };
 
@@ -51,10 +54,25 @@ exports.post_addLine = async (req, res, next) => {
 exports.post_deleteLine = async (req, res, next) => {
   try {
     const line = await Line.findByPk(req.body.id);
-    if (line) await line.destroy();
+    if (line) {
+      // LAZY LOADING (hocanın sunumu: getBlogs / countBlogs): Line.hasMany(Photo) ilişkisi sayesinde
+      // line nesnesine countPhotos() ve getPhotos() metotları otomatik eklenir. Sorgu ancak ihtiyaç olunca çalışır.
+      const photoCount = await line.countPhotos();
+      if (photoCount > 0) {
+        req.session.message = { text: `"${line.name}" hattında ${photoCount} fotoğraf var. Önce fotoğrafları silin.`, class: "warning" };
+        return res.redirect("/admin/list/line");
+      }
+      await line.destroy();
+    }
     res.redirect("/admin/list/line");
   } catch (err) {
-    next("Bu hatta fotoğraf olduğu için silinemez. Önce fotoğrafları silin.");
+    // onDelete: "RESTRICT" → bağlı kayıt varsa veritabanı silmeye izin vermez.
+    // Hatanın adı (err.name) SequelizeForeignKeyConstraintError olur; catch'te ele alıp mesajla listeye dönüyoruz (hocanın sunumu).
+    if (err.name == "SequelizeForeignKeyConstraintError") {
+      req.session.message = { text: "Bu hatta fotoğraf olduğu için silinemez. Önce fotoğrafları silin.", class: "warning" };
+      return res.redirect("/admin/list/line");
+    }
+    next(err);
   }
 };
 
