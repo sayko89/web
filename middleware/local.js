@@ -21,6 +21,7 @@ module.exports = async (req, res, next) => {
   try {
     res.locals.isAuth = req.session.isAuth || false;
     res.locals.fullname = req.session.fullname;
+    res.locals.userid = req.session.userid;  // giriş yapan kullanıcının id'si (ör. kendi rolünü değiştirememesi için)
     res.locals.role = req.session.role; // "Admin" | "Gözlemci" | undefined (ziyaretçi)
     res.locals.currentPath = req.path;
 
