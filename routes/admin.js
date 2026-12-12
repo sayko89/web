@@ -63,7 +63,7 @@ const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalar�
 router.use(isAuth, isPanel);
 
 // ---------- Panel ana sayfası ----------
-router.get("/", adminController.homePage);
+router.get("/", csrf, adminController.homePage); // hocanın projesinde de admin ana sayfasına csrf ekli
 
 // ---------- Haberler (Duyuru-Haber modülü) ----------
 router.get("/list/anc", csrf, adminController.listAnc);
