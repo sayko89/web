@@ -7,7 +7,7 @@
 //   GET  /auth/logout  → logout     (oturumu sil)
 // ============================================================
 
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const Users = require("../models/users");
 const userCategory = require("../models/usercategory");
 

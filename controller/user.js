@@ -11,7 +11,7 @@ const Line = require("../models/line");
 const Photo = require("../models/photo");
 const Menu = require("../models/menu");
 const { getMenuTree } = require("../helpers/menuTree");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const Users = require("../models/users");
 const userCategory = require("../models/usercategory");
 

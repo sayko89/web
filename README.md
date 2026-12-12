@@ -8,41 +8,30 @@ Node.js + Express + EJS + MySQL (Sequelize). Klasör yapısı ve dosya isimleri,
 
 ---
 
-## Kurulum (Mac)
+## Kurulum (Windows)
 
-```bash
-# 1) MySQL'i kur ve başlat
-brew install mysql
-brew services start mysql
-mysql_secure_installation          # root şifresi belirle
-
-# 2) Veritabanını oluştur
-mysql -u root -p
-CREATE DATABASE vapurgoz CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
-exit;
-
-# 3) Projeyi indir ve paketleri kur
-git clone https://github.com/sayko89/web.git
-cd web
-npm install
-```
-
-**MySQL Workbench bağlantısı (hocanın önemli dediği kısım):**
-Workbench'i aç → `+` ile yeni bağlantı → Connection Name: `vapurgoz`, Hostname: `127.0.0.1`, Port: `3306`,
-Username: `root` → **Password: "Store in Vault..."** butonuna bas ve root şifreni bir kez buraya kaydet.
-Böylece Workbench her açılışta şifre sormaz, şifreni de unutmazsın. **Test Connection** ile dene.
-Sunumda tabloları ve ilişkileri (Foreign Keys sekmesi) buradan gösterebilirsin.
-
-4) `data/config.js` dosyasını aç, `password` satırına kendi MySQL root şifreni yaz.
-
-5) Çalıştır:
-
-```bash
-npm start
-```
-
-Proje sadece **lokalde** çalışır, deploy gerekmez (hocanın istediği gibi). Terminalde `Veri Tabanına Bağlandı` ve `Sunucu çalışıyor → http://localhost:3000` yazısını görünce tarayıcıdan aç.
-İlk çalıştırmada tablolar otomatik oluşur ve örnek veriler eklenir.
+1. **Node.js:** https://nodejs.org → **LTS** sürümünü indir ve kur. PowerShell'de `node -v` yazınca sürüm görünmeli.
+2. **MySQL Server:** https://dev.mysql.com/downloads/mysql/ → **Windows (x86, 64-bit), MSI Installer** → indir, kur.
+   Kurulumun sonunda açılan **MySQL Configurator**'da root şifresini belirle (**not al!**), "Configure MySQL Server as a Windows Service"
+   seçili kalsın (bilgisayar açılınca MySQL kendiliğinden başlar). Diğer ayarlar varsayılan kalabilir (port 3306).
+3. **MySQL Workbench:** https://dev.mysql.com/downloads/workbench/ → indir, kur.
+   Workbench'i aç → **Local instance MySQL** bağlantısına tıkla (yoksa `+` ile ekle: Hostname `127.0.0.1`, Username `root`)
+   → Password: **Store in Vault...** → şifreni gir → **Test Connection**.
+4. **Veritabanını oluştur:** Workbench'te yeni sorgu sekmesine yaz ve ⚡ ile çalıştır:
+   ```sql
+   CREATE DATABASE vapurgoz CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+   ```
+5. **Projeyi indir:** GitHub'da **Code → Download ZIP** ile indirip bir klasöre çıkar
+   (ya da Git kuruluysa: `git clone https://github.com/sayko89/web.git`).
+6. **Paketleri kur:** Proje klasörünü VS Code ile aç → Terminal → New Terminal:
+   ```bash
+   npm install
+   ```
+7. **Şifreni yaz:** `data/config.js` dosyasında `SIFRENI_YAZ` yerine MySQL root şifreni yaz.
+8. **Çalıştır:**
+   ```bash
+   npm start
+   ```
 
 | Rol | E-posta | Şifre |
 |---|---|---|
@@ -129,6 +118,7 @@ Tarayıcı ──► index.js
 | **Online Kullanıcı** | `middleware/online.js`, `middleware/local.js` — son 5 dakikada aktif oturumlar (Sessions tablosu) |
 | **Duyuru-Haber** | `models/anc.js`, `controller/admin.js` (ekle/düzelt/sil), `/haberler`, `/haber/:slug` |
 | **Resim Galerisi** | `helpers/upload.js` (multer), `models/photo.js`, `controller/gallery.js`, `views/user/gallery.ejs` (lightbox + hat filtresi), ana sayfada slider |
+| **Şifreleme** | `bcryptjs` (bcrypt ile aynı kullanım, Windows'ta kurulum sorunu çıkarmaz) |
 | **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isAdmin)`), 3 kullanıcı türü: Admin, Gözlemci (giriş yapınca "Gözlem yükle", "Gözlemlerim" ve "Profilim" açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
 | **CSRF** | `csurf` (index.js) + `middleware/csrf.js`; tüm POST formlarında `_csrf` (dosya yükleme formlarında adreste) |
 | **Slugify** | `helpers/slugfield.js`; kullanıcı tarafı linkleri: `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug` |
@@ -141,6 +131,7 @@ bilgisini veren bir **SAVUNMA** kutusu, her route dosyasının başında da **AD
 
 ## Sık karşılaşılan sorunlar
 
+- **PowerShell'de `npm` çalışmıyor (\"running scripts is disabled\")** → VS Code terminalinde üstteki `+` yanındaki oktan **Command Prompt** seç ve komutları orada çalıştır.
 - **`Veri tabanına bağlanılamadı: Access denied`** → `data/config.js` içindeki şifre yanlış.
 - **`Unknown database 'vapurgoz'`** → Kurulumdaki 2. adımı (CREATE DATABASE) yap.
 - **Tüm verileri silip baştan başlamak** → `index.js`'te `db.sync({ alter: true })` satırını bir kez `db.sync({ force: true })` yap, çalıştır, sonra geri al.
