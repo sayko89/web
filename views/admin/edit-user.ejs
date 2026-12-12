@@ -6,7 +6,7 @@
 <%- include("../partials/admin-top") %>
 <div class="vg-card p-4" style="max-width: 640px">
   <% if (message) { %><div class="alert alert-<%= message.class %>"><%= message.text %></div><% } %>
-  <form method="post">
+  <form method="post" name="userform" novalidate>
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div class="row g-3">
       <div class="col-md-6"><label class="form-label" for="name">Ad</label><input class="form-control" id="name" name="name" value="<%= data.name %>" required></div>
@@ -29,4 +29,43 @@
     <a href="/admin/list/users" class="btn btn-link mt-3">Vazgeç</a>
   </form>
 </div>
+<%# jQuery Validate (hocanın add-user.ejs'indeki gibi): form name="userform".
+    Kurallar sağlanmazsa form sunucuya hiç gönderilmez, alanın altında mesaj çıkar.
+    Sunucu tarafında da kontrol var (controller) → tarayıcıdaki kontrol atlansa bile yanlış veri kaydedilmez. %>
+<script>
+  $(document).ready(function () {
+    $("form[name='userform']").validate({ // form ismi önemli
+      rules: {
+        name: "required",
+        surname: "required",
+        email: {
+          required: true,
+          email: true
+        },
+        password: {
+          minlength: 6 // boş bırakılabilir; doluysa en az 6 karakter
+        }
+      },
+      messages: {
+        name: "Lütfen adı girin",
+        surname: "Lütfen soyadı girin",
+        email: {
+          required: "Lütfen e-posta girin",
+          email: "Geçerli bir e-posta girin"
+        },
+        password: {
+          minlength: "Şifre en az 6 karakter olmalı"
+        }
+      },
+      errorClass: "is-invalid", // hatalı input'a Bootstrap'in kırmızı çerçevesi
+      errorElement: "div",
+      errorPlacement: function (error, element) { // mesajı input'un altına yaz
+        error.addClass("invalid-feedback").insertAfter(element);
+      },
+      submitHandler: function (form) {
+        form.submit();
+      }
+    });
+  });
+</script>
 <%- include("../partials/admin-bottom") %>

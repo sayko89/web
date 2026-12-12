@@ -1,6 +1,8 @@
 <%#
   views/admin/list-user.ejs → /admin/list/users. controller/admin.js → listUser
   item.usercategory.categoryname → Users.belongsTo(userCategory) ilişkisiyle gelen rol adı
+  Şifre sütunu: veritabanındaki bcrypt hash'i ($2a$10$...). Şifrenin kendisi hiçbir yerde saklanmaz.
+  Sil → onay penceresi (modal): "Linkli Evet" GET /admin/delete/user/<id>, "Post Evet" POST /admin/delete/user (gizli userid + _csrf).
 %>
 <%- include("../partials/admin-top") %>
 <div class="d-flex justify-content-end mb-3">
@@ -8,21 +10,21 @@
 </div>
 <div class="vg-card table-responsive">
   <table class="table align-middle mb-0">
-    <thead><tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th class="text-end">İşlem</th></tr></thead>
+    <thead><tr><th>#</th><th>ID</th><th>Ad Soyad</th><th>E-posta</th><th>Şifre (hash)</th><th>Rol</th><th class="text-end">İşlem</th></tr></thead>
     <tbody>
       <% data.forEach((item, i) => { %>
         <tr>
           <td><%= i + 1 %></td>
+          <td><%= item.id %></td>
           <td class="fw-semibold"><%= item.name %> <%= item.surname %></td>
           <td><%= item.email %></td>
+          <td class="small text-secondary" style="word-break: break-all; max-width: 220px;"><code><%= item.password %></code></td>
           <td><span class="badge vg-badge"><%= item.usercategory.categoryname %></span></td>
           <td class="text-end text-nowrap">
             <a href="/admin/edit/user/<%= item.id %>" class="btn btn-sm btn-outline-primary" title="Düzelt"><i class="bi bi-pencil"></i></a>
-            <form method="post" action="/admin/delete/user" class="d-inline" onsubmit="return confirm('Kullanıcı silinsin mi?')">
-              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <input type="hidden" name="id" value="<%= item.id %>">
-              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-            </form>
+            <% if (item.id !== locals.userid) { %>
+              <a href="/admin/delete/user/<%= item.id %>" class="delete-btn btn btn-sm btn-outline-danger" data-id="<%= item.id %>" data-title="<%= item.name + ' ' + item.surname %>" data-bs-toggle="modal" data-bs-target="#exampleModal" title="Sil"><i class="bi bi-trash"></i></a>
+            <% } %>
           </td>
         </tr>
       <% }) %>
@@ -30,4 +32,46 @@
   </table>
 </div>
 <p class="small text-secondary mt-3">Üçüncü kullanıcı türü <b>Ziyaretçi</b>'dir: giriş yapmamış herkes. Veritabanında kaydı tutulmaz.</p>
+<%# ===== SİLME ONAY PENCERESİ (modal) — hocanın list-user.ejs'indeki yapı =====
+    1) Listedeki Sil butonu: data-id ve data-title ile kaydın bilgisini taşır, modal'ı açar.
+    2) Aşağıdaki jQuery kodu bu bilgileri pencereye yazar:
+       - #id ve #title etiketlerine id/başlık,
+       - "Linkli Evet" butonunun href'ine /admin/delete/user/<id>  → GET ile silme,
+       - gizli input'a (userid) id                  → "Post Evet" ile POST + _csrf ile silme (daha güvenli). %>
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Uyarı</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <form action="/admin/delete/user" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="modal-body">
+          <p class="fw-bold mb-1">Kullanıcı ID: <label id="id" class="fw-semibold"></label></p>
+          <p class="fw-bold mb-1">Kullanıcı adı: <label id="title" class="fw-semibold"></label></p>
+          <p class="fw-bold mb-0">Kaydı silmek istediğinize emin misiniz?</p>
+          <input type="hidden" value="" id="userid" name="userid"> <%# form üzerinde silinecek kaydın id'sini taşır; değeri aşağıdaki scriptte set edilir %>
+        </div>
+        <div class="modal-footer">
+          <a href="#" id="yes" class="btn btn-outline-danger">Linkli Evet</a>
+          <button type="submit" class="btn btn-danger">Post Evet</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hayır</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  $(function () {
+    $(".delete-btn").click(function () { // listedeki Sil butonuna tıklanınca çalışır
+      let id = $(this).data("id");        // butondaki data-id
+      let title = $(this).data("title");  // butondaki data-title
+      $(".modal-body #id").text(id);       // penceredeki id etiketine yaz
+      $(".modal-body #title").text(title); // penceredeki başlık etiketine yaz
+      $(".modal-footer #yes").attr("href", "/admin/delete/user/" + id); // Linkli Evet → GET ile silme adresi
+      $(".modal-body #userid").attr("value", id);             // gizli input → POST ile silme
+    });
+  });
+</script>
 <%- include("../partials/admin-bottom") %>

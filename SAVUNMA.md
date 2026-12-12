@@ -186,6 +186,20 @@ Ek soru gelirse: "Gerçek bir sitede şifre cookie'ye düz metin yazılmaz; bura
 3. `post_editAnc`: `anc.userId = req.body.user` → `anc.save()` ile UPDATE.
 4. Liste sayfasında yazan kişi `include: Users` (JOIN) ile geliyor → `item.user.name`. Bu, index.js'teki `Anc.belongsTo(Users)` ilişkisi sayesinde.
 
+**"Silme nasıl çalışıyor? Linkli Evet ile Post Evet farkı ne?"** (dersteki list-anc / list-user modal'ı)
+1. Listedeki Sil butonu `data-id`, `data-title` taşır ve `data-bs-toggle="modal"` ile onay penceresini açar.
+2. Sayfanın sonundaki jQuery kodu (`$(".delete-btn").click(...)`) id ve başlığı pencereye yazar;
+   "Linkli Evet"in `href`'ini `/admin/delete/anc/<id>` yapar, gizli `ancid` input'unu doldurur.
+3. **Linkli Evet** → `GET /admin/delete/anc/:id` → `get_deleteAnc` (`req.params.id`) → `anc.destroy()`.
+   **Post Evet** → `POST /admin/delete/anc` → `post_deleteAnc` (`req.body.ancid`) → `anc.destroy()`.
+4. POST daha güvenli: GET'e CSRF token eklenmez, POST'ta csurf `_csrf`'i kontrol eder. Kullanıcılarda da aynısı
+   (`/admin/delete/user/:id` ve `POST /admin/delete/user`, gizli `userid`) → hocanın "Siz yazın" bıraktığı kısım.
+   Admin kendini silemez (controller'da `req.session.userid` kontrolü, listede kendi satırında Sil butonu yok).
+
+**"Kullanıcı ekleme formunda doğrulama nerede?"**
+İki yerde: tarayıcıda **jQuery Validate** (`add-user.ejs` sonundaki `$("form[name='userform']").validate({ rules, messages })`,
+jQuery ve eklenti `partials/admin-top.ejs`'te yükleniyor) ve sunucuda controller (`post_addUser`: e-posta var mı → `req.session.message`).
+
 **"Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"**
 Gönderim: `controller/user.js → homePage` içinde `Photo.findAll(...)` ile son 5 onaylı fotoğraf alınıyor, `res.render("user/index", { photos })`.
 Alım: `views/user/index.ejs` içinde `photos.forEach` ile her fotoğraf bir `carousel-item` oluyor; `p.path` resmin yolu,

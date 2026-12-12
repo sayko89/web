@@ -22,13 +22,15 @@
 //   POST /admin/add/anc             → adminController.post_addAnc
 //   GET  /admin/edit/anc/:id        → adminController.get_editAnc
 //   POST /admin/edit/anc/:id        → adminController.post_editAnc
-//   POST /admin/delete/anc          → adminController.post_deleteAnc
+//   GET  /admin/delete/anc/:id      → adminController.get_deleteAnc   (modal: Linkli Evet)
+//   POST /admin/delete/anc          → adminController.post_deleteAnc   (modal: Post Evet)
 //   GET  /admin/list/users          → adminController.listUser   [isAdmin]
 //   GET  /admin/add/user            → adminController.get_addUser   [isAdmin]
 //   POST /admin/add/user            → adminController.post_addUser   [isAdmin]
 //   GET  /admin/edit/user/:id       → adminController.get_editUser   [isAdmin]
 //   POST /admin/edit/user/:id       → adminController.post_editUser   [isAdmin]
-//   POST /admin/delete/user         → adminController.post_deleteUser   [isAdmin]
+//   GET  /admin/delete/user/:id     → adminController.get_deleteUser   [isAdmin] (modal: Linkli Evet)
+//   POST /admin/delete/user         → adminController.post_deleteUser   [isAdmin] (modal: Post Evet)
 //   GET  /admin/list/menu           → menuController.listMenu   [isAdmin]
 //   GET  /admin/add/menu            → menuController.get_addMenu   [isAdmin]
 //   POST /admin/add/menu            → menuController.post_addMenu   [isAdmin]
@@ -69,6 +71,7 @@ router.get("/add/anc", csrf, adminController.get_addAnc);
 router.post("/add/anc", adminController.post_addAnc);
 router.get("/edit/anc/:id", csrf, adminController.get_editAnc);
 router.post("/edit/anc/:id", adminController.post_editAnc);
+router.get("/delete/anc/:id", adminController.get_deleteAnc);
 router.post("/delete/anc", adminController.post_deleteAnc);
 
 // ---------- Kullanıcılar (yetkilendirme) — sadece Admin ----------
@@ -77,6 +80,7 @@ router.get("/add/user", isAdmin, csrf, adminController.get_addUser);
 router.post("/add/user", isAdmin, adminController.post_addUser);
 router.get("/edit/user/:id", isAdmin, csrf, adminController.get_editUser);
 router.post("/edit/user/:id", isAdmin, adminController.post_editUser);
+router.get("/delete/user/:id", isAdmin, adminController.get_deleteUser);
 router.post("/delete/user", isAdmin, adminController.post_deleteUser);
 
 // ---------- Menüler (dinamik site haritası) — sadece Admin ----------

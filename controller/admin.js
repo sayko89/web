@@ -121,13 +121,30 @@ exports.post_editAnc = async (req, res, next) => {
 
 // POST /admin/delete/anc → listedeki sil formundan gizli input ile id gelir
 // (Silme işlemini GET değil POST ile yapıyoruz: hem daha güvenli hem CSRF korumalı.)
+// Silme işlemini iki şekilde yaptık (hocanın projesindeki gibi):
+//   1) Linkli Evet → GET /admin/delete/anc/:id  → get_deleteAnc  (id adresten gelir: req.params.id)
+//   2) Post Evet   → POST /admin/delete/anc     → post_deleteAnc (id formdaki gizli input'tan gelir: req.body.ancid)
+// İkincisi daha güvenlidir: GET isteğine CSRF token'ı eklenmez, POST'ta csurf token'ı kontrol eder.
+// ┌ SAVUNMA: get_deleteAnc
+// │ Route     : GET /admin/delete/anc/:id   (routes/admin.js)
+// │ Sonuç     : redirect → /admin/list/anc
+// └ CSRF token: yok (GET isteği) → bu yüzden POST yöntemi daha güvenli
+exports.get_deleteAnc = async (req, res, next) => {
+  try {
+    const anc = await Anc.findByPk(req.params.id);
+    if (anc) await anc.destroy(); // DELETE FROM ancs WHERE id = ...
+    res.redirect("/admin/list/anc");
+  } catch (err) { next(err); }
+};
+
 // ┌ SAVUNMA: post_deleteAnc
 // │ Route     : POST /admin/delete/anc   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/anc
 // └ CSRF token: list-anc.ejs'teki sil formunun _csrf'si
 exports.post_deleteAnc = async (req, res, next) => {
   try {
-    const anc = await Anc.findByPk(req.body.id);
+    // Modal'daki gizli input: name="ancid" (değerini list-anc.ejs'teki jQuery kodu doldurur)
+    const anc = await Anc.findByPk(req.body.ancid);
     if (anc) await anc.destroy(); // DELETE FROM ancs WHERE id = ...
     res.redirect("/admin/list/anc");
   } catch (err) { next(err); }
@@ -143,7 +160,7 @@ exports.post_deleteAnc = async (req, res, next) => {
 exports.listUser = async (req, res, next) => {
   try {
     const data = await Users.findAll({
-      attributes: ["id", "name", "surname", "email"], // şifreyi listeye getirme
+      // password da geliyor: listede bcrypt hash'i görünür (hocanın list-user'ı gibi) → şifrenin açık değil, hash'li saklandığı görülür
       include: { model: userCategory, attributes: ["categoryname"] }
     });
     res.render("admin/list-user", { title: "Kullanıcılar", contentTitle: "Kullanıcılar", data });
@@ -234,14 +251,31 @@ exports.post_editUser = async (req, res, next) => {
 };
 
 // POST /admin/delete/user → kullanıcı sil (kendini silemez)
+// Hocanın "Siz yazın" dediği kısım: kullanıcıyı da iki yolla siliyoruz (Linkli Evet / Post Evet).
+// ┌ SAVUNMA: get_deleteUser
+// │ Route     : GET /admin/delete/user/:id   (routes/admin.js)  [isAdmin]
+// │ Sonuç     : redirect → /admin/list/users
+// └ CSRF token: yok (GET isteği) → bu yüzden POST yöntemi daha güvenli
+exports.get_deleteUser = async (req, res, next) => {
+  try {
+    if (Number(req.params.id) === req.session.userid) return res.redirect("/admin/list/users"); // kendini silemez
+    const user = await Users.findByPk(req.params.id);
+    if (user) await user.destroy();
+    res.redirect("/admin/list/users");
+  } catch (err) {
+    next("Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.");
+  }
+};
+
 // ┌ SAVUNMA: post_deleteUser
 // │ Route     : POST /admin/delete/user   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: list-user.ejs'teki sil formunun _csrf'si
 exports.post_deleteUser = async (req, res, next) => {
   try {
-    if (Number(req.body.id) === req.session.userid) return res.redirect("/admin/list/users");
-    const user = await Users.findByPk(req.body.id);
+    // Modal'daki gizli input: name="userid" (değerini list-user.ejs'teki jQuery kodu doldurur)
+    if (Number(req.body.userid) === req.session.userid) return res.redirect("/admin/list/users"); // kendini silemez
+    const user = await Users.findByPk(req.body.userid);
     if (user) await user.destroy();
     res.redirect("/admin/list/users");
   } catch (err) {
