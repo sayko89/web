@@ -165,7 +165,9 @@ Users.hasMany(Photo, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", o
 Photo.belongsTo(Users);
 
 // Menü 1 — N Alt Menü (tablo kendisiyle ilişkili) → menus.parentId
-Menu.hasMany(Menu, { as: "children", foreignKey: "parentId" });
+// Burada BİLEREK RESTRICT değil SET NULL: üst menü silinince alt menüler silinmez, ana menüye dönüşür
+// (parentId boş olur). controller/menu.js → post_deleteMenu da silmeden önce aynı şeyi yapıyor.
+Menu.hasMany(Menu, { as: "children", foreignKey: "parentId", onDelete: "SET NULL", onUpdate: "CASCADE" });
 Menu.belongsTo(Menu, { as: "parent", foreignKey: "parentId" });
 
 // ---------------- 8) VERİTABANINI HAZIRLA VE SUNUCUYU BAŞLAT ----------------

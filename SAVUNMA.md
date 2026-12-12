@@ -79,7 +79,8 @@ Her route dosyasının başında da **ADRES HARİTASI** var: tarayıcıdaki adre
 - **hasMany** "bir" tarafına, **belongsTo** "çok" tarafına yazılır. Yabancı anahtar "çok" tarafın tablosuna eklenir.
 - **Kullanımı:** controller'da `include` ile → SQL'deki JOIN. Örnek: `Anc.findAll({ include: Users })` haberleri
   yazarlarıyla birlikte getirir, view'da `item.user.name` ile okunur.
-- **onDelete: "RESTRICT"**: haberi olan kullanıcı silinemez, fotoğrafı olan hat silinemez (denenirse hata sayfası çıkar).
+- **onDelete: "RESTRICT"**: haberi olan kullanıcı silinemez, fotoğrafı olan hat silinemez (denenirse listede uyarı çıkar).
+- **Menü → alt menü ilişkisi bilerek `SET NULL`**: üst menü silinince alt menüler silinmez, ana menüye dönüşür. Workbench'te `menus` tablosunun Foreign Keys sekmesinde `SET NULL` görünmesinin sebebi bu.
 - **Menü ilişkisi kendi kendine (self-referencing):** dinamik site haritasının ağaç yapısını bu sağlıyor.
 
 ---
@@ -281,3 +282,12 @@ Hoca "bunu nerede yaptın?" diye sorarsa bu tablodan dosyayı aç.
 | Tek sayfa olmaz, admin paneli şart; en az 3 kullanıcı türü; yetkili kullanıcıya 1–2 ekstra menü; admin kullanıcı ekler, roller kategoriyle | Admin / Editör / Gözlemci (+ ziyaretçi); Gözlemci'ye 3 menü; `usercategories` tablosu |
 | POST edilen bütün formlarda CSRF | 16 formun hepsinde `_csrf` (dosya formlarında `?_csrf=`) |
 | Slug sadece kullanıcı tarafında | `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug`; admin tarafı id ile |
+
+
+## 9. Workbench'te dikkat
+
+- `lines` MySQL'de ayrılmış bir kelime. Hatlar tablosunu sorgularken ters tırnak kullan: ``SELECT * FROM `lines`;``
+  (Tırnaksız yazarsan sözdizimi hatası alırsın. Uygulamada sorun yok, Sequelize tablo adlarını her zaman tırnaklıyor.)
+- Diğer tablolar normal yazılır: `SELECT * FROM ancs;`, `SELECT * FROM users;`, `SELECT * FROM Sessions;`
+- Yabancı anahtarları görmek: tabloya sağ tık → Alter Table → Foreign Keys sekmesi.
+  `ancs`, `users`, `photos` → RESTRICT; `menus` → SET NULL (bilerek, yukarıya bak).

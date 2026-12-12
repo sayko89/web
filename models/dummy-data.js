@@ -44,7 +44,7 @@ async function ilkVeriler() {
     name: "Ece", surname: "Editör", email: "editor@vapurgoz.com",
     password: await bcrypt.hash("123456", 10), usercategoryId: editorRole.id
   });
-  const observer = await Users.create({
+  await Users.create({
     name: "Deniz", surname: "Gözcü", email: "gozlemci@vapurgoz.com",
     password: await bcrypt.hash("123456", 10), usercategoryId: observerRole.id
   });
