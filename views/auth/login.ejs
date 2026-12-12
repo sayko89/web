@@ -19,16 +19,17 @@
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="mb-3">
         <label class="form-label" for="email">E-posta</label>
-        <input type="email" class="form-control" id="email" name="email" autocomplete="username" required>
+        <input type="email" class="form-control" id="email" name="email" value="<%= authInfo.email %>" autocomplete="username" required>
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Şifre</label>
-        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+        <input type="password" class="form-control" id="password" name="password" value="<%= authInfo.password %>" autocomplete="current-password" required>
       </div>
-      <%# Beni hatırla: işaretlenirse req.body.cbhatirla = "1" gelir → controller/auth.js oturum cookie'sini 30 gün yapar
-          (tarayıcı kapanıp açılsa da giriş açık kalır). %>
+      <%# Beni hatırla: işaretlenirse req.body.cbhatirla = "1" gelir → controller/auth.js e-posta ve şifreyi cookie'ye yazar.
+          Sonraki girişte getLogin cookie'leri okur → value="..." ile form dolu gelir.
+          Beni hatırla aktifse (cookie'de şifre varsa) checkbox'ı işaretle. %>
       <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" id="cbhatirla" name="cbhatirla" value="1">
+        <input class="form-check-input" type="checkbox" id="cbhatirla" name="cbhatirla" value="1" <%= authInfo.password ? "checked" : "" %>>
         <label class="form-check-label" for="cbhatirla">Beni hatırla</label>
       </div>
       <button class="btn vg-btn w-100">Giriş yap</button>

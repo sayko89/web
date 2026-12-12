@@ -167,17 +167,17 @@ Roller `usercategories` tablosunda (Admin, Editör, Gözlemci); kullanıcıya `u
 Kontrol: `routes/admin.js` → `router.use(isAuth, isPanel)` panele Admin + Editör'ü alır; kullanıcı/menü satırlarındaki
 `isAdmin` Editör'ü durdurur. Gözlemci sayfalarında `isObserver`. Kenar menüde `if (role === "Admin")`.
 
-**"Beni hatırla nasıl çalışıyor?"** → Kullanıcı tarayıcıyı kapatıp açsa da giriş açık kalır.
-1. `views/auth/login.ejs`: checkbox `name="cbhatirla" value="1"` (hocanın isimlendirmesi).
-2. `controller/auth.js → postLogin`, şifre doğrulandıktan hemen sonra:
-   - işaretliyse `req.session.cookie.maxAge = 30 gün` → oturum cookie'si (`connect.sid`) 30 gün yaşar;
-   - değilse `req.session.cookie.expires = false` → tarayıcı kapanınca cookie silinir, tekrar giriş gerekir.
-3. Oturumun içeriği (isAuth, userid, fullname, role) MySQL'de **Sessions** tablosunda durur (`middleware/config_Session.js` → SequelizeStore).
-   Tarayıcıda sadece rastgele oturum kimliği var; **şifre ya da e-posta tarayıcıya yazılmaz.**
-4. Hocanın derste gösterdiği örnek e-posta ve şifreyi cookie'ye yazıp formu dolduruyordu. Şifrenin tarayıcıda düz metin durması
-   güvenli olmadığı için ben oturumu uzatma yöntemini seçtim.
-Görmek için: F12 → Application → Cookies → `connect.sid` (Expires sütunu: işaretliyse 30 gün sonrası, değilse "Session").
-Workbench → `SELECT * FROM Sessions;`
+**"Beni hatırla nasıl çalışıyor?"** (derste gösterilen yöntemin aynısı)
+1. `views/auth/login.ejs`: checkbox `name="cbhatirla" value="1"`.
+2. `controller/auth.js → postLogin`: şifre doğruysa ve kutu işaretliyse
+   `res.cookie("email", ...)` ve `res.cookie("password", ...)` → bilgiler tarayıcıya cookie olarak yazılır.
+   İşaret kaldırılmışsa `res.clearCookie("email")`, `res.clearCookie("password")` ile silinir.
+3. `controller/auth.js → getLogin`: `req.cookies.email`, `req.cookies.password` okunur
+   (`index.js` → `app.use(cookieParser())` sayesinde) ve `authInfo` olarak sayfaya gönderilir.
+4. `login.ejs`: `value="<%= authInfo.email %>"` ile form dolu gelir, cookie'de şifre varsa kutu işaretli gelir.
+Görmek için: F12 → Application → Cookies → localhost:3000 → `email`, `password`.
+Oturumun kendisi (giriş yapıldı mı?) ayrı: `connect.sid` cookie'si + MySQL'deki **Sessions** tablosu.
+Ek soru gelirse: "Gerçek bir sitede şifre cookie'ye düz metin yazılmaz; burada dersteki örneği uyguladım."
 
 **"Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"**
 Gönderim: `controller/user.js → homePage` içinde `Photo.findAll(...)` ile son 5 onaylı fotoğraf alınıyor, `res.render("user/index", { photos })`.
