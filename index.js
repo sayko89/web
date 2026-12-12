@@ -31,7 +31,6 @@ const csurf = require("csurf");            // CSRF koruması
 
 const db = require("./data/db");
 const configSession = require("./middleware/config_Session");
-const csrfLocals = require("./middleware/csrf");
 const visitorCounter = require("./middleware/visitor");
 const onlineTracker = require("./middleware/online");
 const locals = require("./middleware/local");
@@ -76,7 +75,8 @@ app.use(configSession);
 // Bu yüzden o formlarda token'ı adresin sonuna ekliyoruz: action="...?_csrf=<%= csrfToken %>"
 // (csurf token'ı req.body._csrf, req.query._csrf veya başlıklardan okuyabilir.)
 app.use(csurf());
-app.use(csrfLocals); // token'ı her EJS sayfasına "csrfToken" olarak gönder
+// Token'ı sayfaya koyan middleware/csrf.js ise index.js'te değil, routes dosyalarında
+// sadece form içeren GET adreslerine eklenir (hocanın yöntemi): router.get("/add/anc", csrf, ...)
 
 app.use(visitorCounter); // ziyaretçi sayacı (IP kontrollü, veritabanında)
 app.use(onlineTracker);  // online kullanıcı işareti
@@ -84,7 +84,7 @@ app.use(locals);         // menüler, sayaçlar, giriş bilgisi → tüm sayfala
 
 // ---------------- 4) ROUTER'LAR ----------------
 app.use("/admin", adminRouter); // /admin ile başlayan her istek → routes/admin.js
-app.use("/auth", authRouter);   // /auth/login, /auth/logout → routes/auth.js
+app.use("/auth", authRouter);   // /auth/login, /auth/signout → routes/auth.js
 app.use("/", userRouter);       // geri kalan her şey → routes/user.js
 
 // ---------------- 5) 404 MIDDLEWARE ----------------
@@ -138,11 +138,11 @@ app.use((err, req, res, next) => {
 // EJS'te ilişkili veri nokta ile okunur: item.user.name, p.line.name, item.usercategory.categoryname
 
 // Rol 1 — N Kullanıcı   → users.usercategoryId
-userCategory.hasMany(Users, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
+userCategory.hasMany(Users, { foreignKey: { allowNull: false, defaultValue: 1 }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Users.belongsTo(userCategory);
 
 // Kullanıcı 1 — N Haber → ancs.userId
-Users.hasMany(Anc, { foreignKey: { allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
+Users.hasMany(Anc, { foreignKey: { allowNull: false, defaultValue: 1 }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Anc.belongsTo(Users);
 
 // Hat 1 — N Fotoğraf    → photos.lineId

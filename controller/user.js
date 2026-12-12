@@ -70,8 +70,10 @@ exports.newsList = async (req, res, next) => {
 // └ CSRF token: form yok
 exports.newsDetail = async (req, res, next) => {
   try {
-    const anc = await Anc.findOne({ where: { url: req.params.slug, isactive: true } });
-    if (!anc) return next(); // bulunamazsa 404 middleware'ine düşsün
+    // findAll → dizi döner; slug tek olduğu için ilk eleman [0] bizim haberimiz (hocanın viewAnc kalıbı)
+    const selectedData = await Anc.findAll({ where: { url: req.params.slug, isactive: true } });
+    if (selectedData.length == 0) return next(); // bulunamazsa 404 middleware'ine düşsün
+    const anc = selectedData[0];
     res.render("user/news-detail", { title: anc.title, anc });
   } catch (err) { next(err); }
 };

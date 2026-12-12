@@ -8,16 +8,17 @@
 // SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
 //   GET  /auth/login                → authController.getLogin
 //   POST /auth/login                → authController.postLogin
-//   GET  /auth/logout               → authController.logout
+//   GET  /auth/signout              → authController.signout
 // Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
 // ============================================================
 
 const express = require("express");
 const router = express.Router();
 const authController = require("../controller/auth");
+const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalarında token üretir (hocanın yöntemi)
 
-router.get("/login", authController.getLogin);
+router.get("/login", csrf, authController.getLogin);
 router.post("/login", authController.postLogin);
-router.get("/logout", authController.logout);
+router.get("/signout", authController.signout);
 
 module.exports = router;

@@ -64,7 +64,7 @@ middleware/              → İstek ile controller arasında çalışan fonksiyo
   isPanel.js             → admin paneline girebilir mi? (Admin + Editör)
   isAdmin.js             → rolü Admin mi? (kullanıcılar, menüler)
   isObserver.js          → rolü Gözlemci mi?
-  csrf.js                → CSRF token'ını sayfalara gönderir
+  csrf.js                → CSRF token'ını form sayfalarına gönderir (routes'ta GET'lere eklenir)
   visitor.js             → ziyaretçi sayacı (aynı IP 3 saat içinde tekrar sayılmaz)
   online.js              → online kullanıcı işareti
   local.js               → tüm sayfaların ortak verileri (menü, sayaçlar, kullanıcı)
@@ -94,7 +94,7 @@ Tarayıcı ──► index.js
               │ express.static (css, resim)  → dosya ise doğrudan gönderilir
               │ bodyParser                   → form verisi req.body'ye
               │ session                      → req.session (kim giriş yaptı?)
-              │ csurf + csrf.js              → POST'larda token kontrolü
+              │ csurf                        → POST'larda token kontrolü
               │ visitor.js                   → ziyaretçi sayacı
               │ online.js                    → online işareti
               │ local.js                     → menüler, sayaçlar → res.locals

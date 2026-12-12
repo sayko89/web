@@ -168,8 +168,8 @@ exports.get_addUser = async (req, res, next) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_addUser = async (req, res, next) => {
   try {
-    const exists = await Users.findOne({ where: { email: req.body.email } });
-    if (exists) {
+    const exists = await Users.findAll({ where: { email: req.body.email }, raw: true }); // dizi döner
+    if (exists.length > 0) { // dizide kayıt varsa bu e-posta kullanılıyor
       req.session.message = { text: "Bu e-posta ile kayıtlı bir kullanıcı zaten var.", class: "warning" };
       return res.redirect("/admin/add/user");
     }
@@ -211,8 +211,8 @@ exports.post_editUser = async (req, res, next) => {
     if (!user) return next("Kullanıcı bulunamadı");
 
     // Aynı e-posta başka bir kullanıcıda var mı? (kendisi hariç)
-    const other = await Users.findOne({ where: { email: req.body.email } });
-    if (other && other.id !== user.id) {
+    const other = await Users.findAll({ where: { email: req.body.email }, raw: true }); // dizi döner
+    if (other.length > 0 && other[0].id !== user.id) {
       req.session.message = { text: "Bu e-posta başka bir kullanıcıya ait.", class: "warning" };
       return res.redirect("/admin/edit/user/" + user.id);
     }
