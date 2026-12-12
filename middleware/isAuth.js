@@ -16,5 +16,5 @@ module.exports = (req, res, next) => {
   if (!req.session.isAuth) {
     return res.redirect("/auth/login?url=" + req.originalUrl);
   }
-  next(); // giriş yapılmış → sıradaki middleware'e / controller'a geç
+  return next(); // giriş yapılmış → sıradaki middleware'e / controller'a geç (hocanın isAuth'u gibi)
 };

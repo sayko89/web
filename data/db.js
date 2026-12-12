@@ -19,8 +19,7 @@ const config = require("./config");
 const db = new Sequelize(config.database, config.user, config.password, {
   host: config.host,
   dialect: config.dialect,
-  logging: false, // true yaparsan Sequelize'ın ürettiği SQL sorgularını terminalde görürsün
-  storage: config.storage // sadece sqlite için kullanılır, MySQL'de yok sayılır
+  logging: false // true yaparsan Sequelize'ın ürettiği SQL sorgularını terminalde görürsün
 });
 
 // Bağlantıyı test eden fonksiyon.

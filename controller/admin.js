@@ -107,7 +107,7 @@ exports.get_editAnc = async (req, res, next) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editAnc = async (req, res, next) => {
   try {
-    const anc = await Anc.findByPk(req.params.id);
+    const anc = await Anc.findByPk(req.body.noticeid); // formdaki gizli noticeid (hocanın post_editAnc'i gibi)
     if (!anc) return next("Haber bulunamadı");
     anc.title = req.body.title;
     anc.exp = req.body.explain;
