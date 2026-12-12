@@ -17,16 +17,17 @@
       <input type="hidden" name="url" value="<%= url %>">
       <div class="mb-3">
         <label class="form-label" for="email">E-posta</label>
-        <input type="email" class="form-control" id="email" name="email" required>
+        <input type="email" class="form-control" id="email" name="email" value="<%= authInfo.email || '' %>" required>
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Şifre</label>
         <input type="password" class="form-control" id="password" name="password" required>
       </div>
-      <%# Beni hatırla: işaretlenirse req.body.remember = "on" gelir → controller/auth.js cookie'yi 30 gün yapar %>
+      <%# Beni hatırla: işaretlenirse req.body.cbhatirla = "1" gelir → controller/auth.js e-postayı cookie'ye yazar.
+          Cookie'de e-posta varsa (daha önce hatırla seçilmiş) kutu işaretli gelir. %>
       <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" id="remember" name="remember">
-        <label class="form-check-label" for="remember">Beni hatırla</label>
+        <input class="form-check-input" type="checkbox" id="cbhatirla" name="cbhatirla" value="1" <%= authInfo.email ? "checked" : "" %>>
+        <label class="form-check-label" for="cbhatirla">Beni hatırla</label>
       </div>
       <button class="btn vg-btn w-100">Giriş yap</button>
     </form>

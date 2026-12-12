@@ -167,10 +167,15 @@ Roller `usercategories` tablosunda (Admin, Editör, Gözlemci); kullanıcıya `u
 Kontrol: `routes/admin.js` → `router.use(isAuth, isPanel)` panele Admin + Editör'ü alır; kullanıcı/menü satırlarındaki
 `isAdmin` Editör'ü durdurur. Gözlemci sayfalarında `isObserver`. Kenar menüde `if (role === "Admin")`.
 
-**"Beni hatırla nasıl çalışıyor?"**
-`views/auth/login.ejs`'teki `name="remember"` checkbox'ı. İşaretliyse `controller/auth.js → postLogin` oturum cookie'sinin
-ömrünü 30 gün yapıyor (`req.session.cookie.maxAge`). İşaretli değilse `expires = false` ile tarayıcı kapanınca silinen
-oturum cookie'si oluyor.
+**"Beni hatırla nasıl çalışıyor?"** (hocanın `cbhatirla` örneğiyle aynı yapı)
+1. `views/auth/login.ejs`: checkbox `name="cbhatirla" value="1"`.
+2. `controller/auth.js → postLogin`: işaretliyse `res.cookie("email", email, { maxAge: 30 gün })` ile e-posta tarayıcıya
+   cookie olarak yazılır ve oturum cookie'si de 30 gün yaşar. İşaretli değilse `res.clearCookie("email")` ile silinir.
+3. `controller/auth.js → getLogin`: `req.cookies.email` okunur (`index.js` → `app.use(cookieParser())` sayesinde),
+   form bu e-postayla doldurulur ve kutu işaretli gelir.
+4. **Fark:** derste şifre de cookie'ye yazılıyordu. Ben şifreyi yazmadım, çünkü cookie tarayıcıda düz metin durur.
+   Onun yerine oturumu 30 gün açık tutuyorum; şifre sadece `users` tablosunda, bcrypt hash'i olarak duruyor.
+Görmek için: F12 → Application → Cookies → `email` ve `connect.sid`. Oturumun içeriği: Workbench → `SELECT * FROM Sessions;`
 
 **"Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"**
 Gönderim: `controller/user.js → homePage` içinde `Photo.findAll(...)` ile son 5 onaylı fotoğraf alınıyor, `res.render("user/index", { photos })`.

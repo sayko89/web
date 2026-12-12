@@ -19,7 +19,12 @@ exports.getLogin = (req, res) => {
   // Hata mesajını oturumdan alıp sil (bir kere gösterilsin, sayfa yenilenince kaybolsun)
   const message = req.session.message;
   delete req.session.message;
-  res.render("auth/login", { title: "Giriş Yap", message: message, url: req.query.url || "" });
+
+  // BENİ HATIRLA (hocanın yöntemi): daha önce "beni hatırla" seçildiyse e-posta tarayıcıda cookie olarak duruyor.
+  // req.cookies → index.js'teki cookieParser() sayesinde dolu gelir. Form bu e-postayla önceden doldurulur.
+  const email = req.cookies.email;
+
+  res.render("auth/login", { title: "Giriş Yap", message: message, url: req.query.url || "", authInfo: { email: email } });
 };
 
 // ┌ SAVUNMA: postLogin
@@ -49,13 +54,22 @@ exports.postLogin = async (req, res, next) => {
       return res.redirect("/auth/login");
     }
 
-    // 3) BENİ HATIRLA
-    //    İşaretliyse: oturum cookie'si 30 gün yaşar → tarayıcı kapanıp açılsa da giriş açık kalır.
-    //    İşaretli değilse: expires = false → cookie "oturum cookie'si" olur, tarayıcı kapanınca silinir.
-    //    (Checkbox işaretlenmezse formdan hiç gönderilmez → req.body.remember undefined olur.)
-    if (req.body.remember) {
-      req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // 30 gün (ms)
+    // 3) BENİ HATIRLA (checkbox: name="cbhatirla" value="1", hocanın projesindeki isimle)
+    //    İşaretliyse:
+    //      a) res.cookie("email", ...) → e-posta tarayıcıya cookie olarak yazılır (30 gün).
+    //         Login sayfası bir sonraki açılışta formu bu e-postayla doldurur (getLogin → req.cookies.email).
+    //      b) Oturum cookie'si de 30 gün yaşar → tarayıcı kapanıp açılsa da giriş açık kalır.
+    //    İşaretli değilse:
+    //      a) res.clearCookie("email") → daha önce kaydedilmiş e-posta silinir.
+    //      b) expires = false → oturum cookie'si tarayıcı kapanınca silinir.
+    //    NOT: Hocanın örneğinde şifre de cookie'ye yazılıyordu. Biz ŞİFREYİ YAZMIYORUZ:
+    //         cookie tarayıcıda düz metin durur, bilgisayara erişen herkes okuyabilir. Onun yerine oturumu uzatıyoruz.
+    const otuzGun = 1000 * 60 * 60 * 24 * 30; // ms
+    if (req.body.cbhatirla == "1") {
+      res.cookie("email", email, { maxAge: otuzGun, httpOnly: true });
+      req.session.cookie.maxAge = otuzGun;
     } else {
+      res.clearCookie("email");
       req.session.cookie.expires = false;
     }
 
