@@ -141,7 +141,7 @@ app.use((err, req, res, next) => {
 // "include" ile KULLANILIR. include = SQL'deki JOIN: iki tabloyu tek sorguda birleştirir.
 //   controller/admin.js   → listAnc    : Anc.findAll({ include: Users })        → haberin yazarı
 //   controller/admin.js   → listUser   : Users.findAll({ include: userCategory })→ kullanıcının rolü
-//   controller/auth.js    → postLogin  : Users.findOne({ include: userCategory })→ girişte rol
+//   controller/auth.js    → postLogin  : Users.findAll({ include: userCategory })→ girişte rol
 //   controller/gallery.js → listLine   : Line.findAll({ include: Photo })        → hattaki foto sayısı
 //   controller/gallery.js → listPhoto  : Photo.findAll({ include: [Line, Users] })
 //   controller/user.js    → gallery    : Photo.findAll({ include: Line })        → fotonun hattı
