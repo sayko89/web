@@ -3,7 +3,8 @@
   Form POST ile /auth/login adresine gider → postLogin.
   name="email" → req.body.email, name="password" → req.body.password
   _csrf gizli alanı: CSRF koruması (hoca: POST edilen BÜTÜN formlarda olmalı)
-  url gizli alanı: isAuth bizi buraya yönlendirdiyse, girişten sonra oraya dönmek için
+  action="" → form bulunduğu adrese (ör. /auth/login?url=/admin/list/anc) POST edilir.
+  Böylece controller req.query.url ile girişten sonra nereye döneceğini bilir (hocanın kalıbı).
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>
@@ -12,9 +13,8 @@
     <h1 class="vg-page-title mb-1">Giriş yap</h1>
     <p class="small text-secondary">Admin ve Gözlemci hesapları için.</p>
     <% if (message) { %><div class="alert alert-<%= message.class %> py-2"><%= message.text %></div><% } %>
-    <form method="post" action="/auth/login">
+    <form method="post" action="">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <input type="hidden" name="url" value="<%= url %>">
       <div class="mb-3">
         <label class="form-label" for="email">E-posta</label>
         <input type="email" class="form-control" id="email" name="email" value="<%= authInfo.email || '' %>" required>

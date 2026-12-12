@@ -56,6 +56,7 @@ const isAuth = require("../middleware/isAuth");
 const isPanel = require("../middleware/isPanel");
 const isAdmin = require("../middleware/isAdmin");
 const upload = require("../helpers/upload");
+const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalarına eklenir (hocanın yöntemi)
 
 router.use(isAuth, isPanel);
 
@@ -63,37 +64,37 @@ router.use(isAuth, isPanel);
 router.get("/", adminController.homePage);
 
 // ---------- Haberler (Duyuru-Haber modülü) ----------
-router.get("/list/anc", adminController.listAnc);
-router.get("/add/anc", adminController.get_addAnc);
+router.get("/list/anc", csrf, adminController.listAnc);
+router.get("/add/anc", csrf, adminController.get_addAnc);
 router.post("/add/anc", adminController.post_addAnc);
-router.get("/edit/anc/:id", adminController.get_editAnc);
+router.get("/edit/anc/:id", csrf, adminController.get_editAnc);
 router.post("/edit/anc/:id", adminController.post_editAnc);
 router.post("/delete/anc", adminController.post_deleteAnc);
 
 // ---------- Kullanıcılar (yetkilendirme) — sadece Admin ----------
-router.get("/list/users", isAdmin, adminController.listUser);
-router.get("/add/user", isAdmin, adminController.get_addUser);
+router.get("/list/users", isAdmin, csrf, adminController.listUser);
+router.get("/add/user", isAdmin, csrf, adminController.get_addUser);
 router.post("/add/user", isAdmin, adminController.post_addUser);
-router.get("/edit/user/:id", isAdmin, adminController.get_editUser);
+router.get("/edit/user/:id", isAdmin, csrf, adminController.get_editUser);
 router.post("/edit/user/:id", isAdmin, adminController.post_editUser);
 router.post("/delete/user", isAdmin, adminController.post_deleteUser);
 
 // ---------- Menüler (dinamik site haritası) — sadece Admin ----------
-router.get("/list/menu", isAdmin, menuController.listMenu);
-router.get("/add/menu", isAdmin, menuController.get_addMenu);
+router.get("/list/menu", isAdmin, csrf, menuController.listMenu);
+router.get("/add/menu", isAdmin, csrf, menuController.get_addMenu);
 router.post("/add/menu", isAdmin, menuController.post_addMenu);
-router.get("/edit/menu/:id", isAdmin, menuController.get_editMenu);
+router.get("/edit/menu/:id", isAdmin, csrf, menuController.get_editMenu);
 router.post("/edit/menu/:id", isAdmin, menuController.post_editMenu);
 router.post("/delete/menu", isAdmin, menuController.post_deleteMenu);
 
 // ---------- Vapur hatları ----------
-router.get("/list/line", galleryController.listLine);
+router.get("/list/line", csrf, galleryController.listLine);
 router.post("/add/line", galleryController.post_addLine);
 router.post("/delete/line", galleryController.post_deleteLine);
 
 // ---------- Fotoğraflar (Resim Galerisi) ----------
-router.get("/list/photo", galleryController.listPhoto);
-router.get("/add/photo", galleryController.get_addPhoto);
+router.get("/list/photo", csrf, galleryController.listPhoto);
+router.get("/add/photo", csrf, galleryController.get_addPhoto);
 // upload.single("image") → önce dosyayı klasöre kaydeder (req.file), sonra controller çalışır
 router.post("/add/photo", upload.single("image"), galleryController.post_addPhoto);
 router.post("/approve/photo", galleryController.post_approvePhoto);

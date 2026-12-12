@@ -11,9 +11,11 @@
 // POST geldiğinde csurf paketi bu token'ı kontrol eder. Başka site bu token'ı
 // bilemeyeceği için sahte istek reddedilir (EBADCSRFTOKEN hatası → index.js'teki hata middleware'i).
 //
-// Bu middleware token'ı res.locals'a koyar → her EJS sayfası "csrfToken" değişkenini görür.
+// Bu middleware token'ı res.locals'a koyar → EJS sayfası "csrfToken" değişkenini görür.
 // Böylece her controller'da render'a ayrıca göndermemize gerek kalmaz.
-// index.js'te app.use(csurf()) satırından SONRA kullanılır (req.csrfToken'ı csurf ekler).
+// HOCANIN YÖNTEMİ: bu middleware bütün istekler için çalıştırılmaz; routes dosyalarında
+// SADECE FORM BULUNAN GET isteklerine eklenir. Ör: router.get("/add/anc", csrf, adminController.get_addAnc)
+// csurf() ise index.js'te session'dan sonra app.use ile bağlı → POST'larda token'ı o kontrol eder.
 //
 // SAVUNMA - TOKEN'IN YOLCULUĞU (ör. haber ekleme):
 //   1) ÜRETİLİR   : GET /admin/add/anc → index.js'teki csurf() → bu dosyada req.csrfToken()

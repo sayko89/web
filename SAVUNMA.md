@@ -15,7 +15,7 @@ Bu rehber her soru tipine aynı 4 adımlı cevabı verir.
 | 1. Route | Adres `/admin` ile başlıyor, index.js'te `app.use("/admin", adminRouter)` var, yani `routes/admin.js` dosyasına gider. Orada `router.get("/add/anc", adminController.get_addAnc)` satırı var. | `index.js` → 4) ROUTER'LAR, `routes/admin.js` |
 | 2. Controller | `controller/admin.js` içindeki `get_addAnc` fonksiyonu çalışır. | Fonksiyonun üstünde **SAVUNMA** kutusu |
 | 3. Render | `res.render("admin/add-anc", {...})` → `views/admin/add-anc.ejs` dosyası HTML'e çevrilip tarayıcıya gider. | aynı fonksiyon |
-| 4. Token | `middleware/csrf.js` token'ı `res.locals.csrfToken`'a koyar; formda `<input type="hidden" name="_csrf">` olarak durur. Form gönderilince `POST /admin/add/anc` → csurf token'ı kontrol eder → `post_addAnc` çalışır → `Anc.create()` → `res.redirect`. | `views/admin/add-anc.ejs`, `middleware/csrf.js` |
+| 4. Token | `routes/admin.js`'te `router.get("/add/anc", csrf, ...)` → `middleware/csrf.js` token'ı `res.locals.csrfToken`'a koyar (hoca gibi sadece form içeren GET adreslerinde); formda `<input type="hidden" name="_csrf">` olarak durur. Form gönderilince `POST /admin/add/anc` → csurf token'ı kontrol eder → `post_addAnc` çalışır → `Anc.create()` → `res.redirect`. | `views/admin/add-anc.ejs`, `middleware/csrf.js` |
 
 **Kısa yol:** Her controller fonksiyonunun üstünde şu kutu var, savunmada doğrudan onu aç:
 
@@ -110,7 +110,7 @@ csurf, multer'dan önce çalışıyor. multipart formun body'si o anda henüz ok
 
 **Slug nedir, nerede?**
 `helpers/slugfield.js` başlığı URL'e uygun hale getiriyor ("Kadıköy Hattında..." → "kadikoy-hattinda..."). Haber
-eklenirken `url` kolonuna yazılıyor, kullanıcı tarafında `/haber/:slug` ile aranıyor (`Anc.findOne({ where: { url } })`).
+eklenirken `url` kolonuna yazılıyor, kullanıcı tarafında `/haber/:slug` ile aranıyor (`Anc.findAll({ where: { url } })` → `selectedData[0]`, hocanın viewAnc'i gibi).
 Admin tarafında id kullanılıyor, çünkü hoca slug'ı sadece kullanıcı tarafında istedi.
 
 **Şifreler nasıl saklanıyor?**
@@ -139,7 +139,7 @@ Veritabanı işlemleri Promise döndürür. `await` sonuç gelene kadar bekler. 
 Modellere bakıp tabloları oluşturur; model değiştiyse tabloyu günceller. `force: true` ise tabloları silip baştan kurar.
 
 **res.locals nedir?**
-Bir istekte render edilen bütün EJS sayfalarının görebildiği değişkenler. Menüler, sayaçlar ve csrfToken buradan geliyor,
+Bir istekte render edilen bütün EJS sayfalarının görebildiği değişkenler. Menüler ve sayaçlar `local.js`'ten, csrfToken ise route'a eklenen `csrf.js`'ten geliyor,
 böylece her controller'da tek tek göndermemize gerek kalmıyor.
 
 ---
