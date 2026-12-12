@@ -26,6 +26,7 @@
 const express = require("express");
 const path = require("path");
 const bodyParser = require("body-parser"); // formdan POST edilen yazıları req.body'ye koyar
+const cookieParser = require("cookie-parser"); // tarayıcının gönderdiği cookie'leri req.cookies'e koyar (beni hatırla)
 const csurf = require("csurf");            // CSRF koruması
 
 const db = require("./data/db");
@@ -63,6 +64,9 @@ app.use("/static", express.static(path.join(__dirname, "public")));
 // ---------------- 3) MIDDLEWARE'LER ----------------
 // extended: true → iç içe nesneleri de çözebilir (hocanın açıklaması)
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Cookie'leri okur: req.cookies.email gibi. (Hocanın "beni hatırla" örneğindeki gibi.)
+app.use(cookieParser());
 
 // Oturum: req.session'ı oluşturur. csurf ve isAuth buna ihtiyaç duyar → onlardan ÖNCE gelmeli.
 app.use(configSession);
