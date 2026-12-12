@@ -5,8 +5,9 @@
 //   roller, kullanıcılar, menüler, vapur hatları, haberler ve örnek fotoğrafları ekler.
 // index.js'te db.sync()'ten SONRA çağrılır (önce tablolar oluşmalı).
 //
-// Sadece usercategories tablosu BOŞSA çalışır. Böylece sunucu her yeniden
+// İlk veriler sadece usercategories tablosu BOŞSA eklenir. Böylece sunucu her yeniden
 // başladığında aynı veriler tekrar tekrar eklenmez.
+// Editör ve Gözlemci'nin ikişer haberi (demoHaberler) ise yoksa eklenir; dolu veritabanına da gelir.
 //
 // Giriş bilgileri:
 //   Admin    → admin@vapurgoz.com    / 123456
@@ -23,9 +24,8 @@ const Menu = require("./menu");
 const Line = require("./line");
 const Photo = require("./photo");
 
-async function populate() {
-  const categoryCount = await userCategory.count();
-  if (categoryCount > 0) return; // veri zaten var, hiçbir şey yapma
+// ilkVeriler: sadece tablolar BOŞKEN çalışır (projenin ilk açılışı)
+async function ilkVeriler() {
 
   // ---------- 1) ROLLER ----------
   // create = build + save (tek adımda ekler)
@@ -114,6 +114,58 @@ async function populate() {
   });
 
   console.log("İlk veriler eklendi (admin@vapurgoz.com / 123456)");
+}
+
+// ------------------------------------------------------------
+// demoHaberler: Editör ve Gözlemci hesaplarına ikişer haber.
+// Amaç sunumda göstermek:
+//   - Editör panelde SADECE kendi 2 haberini görür (kullanıcıya göre yetki).
+//   - Admin, haber düzenle sayfasındaki "Yazan kişi" listesinde mevcut yazarı seçili görür ve değiştirebilir.
+// Veritabanı zaten doluysa ilkVeriler çalışmadığı için bunlar ayrı fonksiyonda:
+// her açılışta "bu haber var mı?" diye url'e (slug) bakılır, YOKSA eklenir, varsa dokunulmaz.
+// Tarihleri gerçek haberlerden eski verildi → ana sayfadaki "son haberler"de gerçek haberler üstte kalır.
+// ------------------------------------------------------------
+async function demoHaberler() {
+  const editor = await Users.findOne({ where: { email: "editor@vapurgoz.com" } });
+  const observer = await Users.findOne({ where: { email: "gozlemci@vapurgoz.com" } });
+
+  const demo = [
+    { yazar: editor, tarih: "2026-12-01T10:00:00",
+      title: "Galeri artık vapur hatlarına göre ayrılıyor",
+      exp: "<p>Vapurgöz galerisinde fotoğraflar artık çekildikleri vapur hattına göre listeleniyor. Galeri sayfasının üstündeki hat düğmelerinden birini seçtiğinizde yalnızca o hattan gönderilen gözlemler görünür.</p>" +
+           "<p>Bir fotoğrafa tıkladığınızda büyük boyutta açılır; oklarla aynı hattın diğer fotoğraflarına geçebilirsiniz.</p>" },
+    { yazar: editor, tarih: "2026-12-02T10:00:00",
+      title: "Gözlemci kaydı açıldı: siz de fotoğraf gönderebilirsiniz",
+      exp: "<p>Vapurla yolculuk yapan herkes Vapurgöz'e gözlemci olarak katılabilir. Üst menüdeki <strong>Kayıt ol</strong> düğmesinden hesap açtıktan sonra <em>Gözlem yükle</em> menüsünden fotoğraf gönderebilirsiniz.</p>" +
+           "<p>Gönderilen fotoğraflar editörlerimiz tarafından kontrol edilip onaylandıktan sonra galeride yayınlanır.</p>" },
+    { yazar: observer, tarih: "2026-12-03T10:00:00",
+      title: "Gözlemci notu: Fotoğraf çekerken nelere dikkat ediyorum?",
+      exp: "<p>Deniz yüzeyini çekerken vapurun güvertesinde, korkuluğa yakın ama güvenli bir yerde duruyorum. Fotoğrafı mümkün olduğunca suya dik açıyla çekmek, yüzeydeki lekeleri ve köpüğü daha net gösteriyor.</p>" +
+           "<p>Fotoğrafı yüklerken başlığa hangi iskele arasında çektiğimi yazıyorum; böylece gözlemin yeri daha kolay anlaşılıyor.</p>" },
+    { yazar: observer, tarih: "2026-12-04T10:00:00",
+      title: "Gözlemci notu: Hangi saatlerde çekmek daha verimli?",
+      exp: "<p>Güneşin tam tepede olduğu saatlerde su yüzeyi çok parlıyor ve yansıma ayrıntıları kapatıyor. Benim deneyimime göre sabah ve akşamüstü seferlerinde çekilen fotoğraflarda yüzey daha net görünüyor.</p>" +
+           "<p>Rüzgârlı günlerde dalga yüzeyi bozduğu için aynı noktadan birkaç fotoğraf çekip en neti gönderiyorum.</p>" }
+  ];
+
+  for (const h of demo) {
+    if (!h.yazar) continue; // hesap silinmiş ya da e-postası değişmişse atla
+    const url = slugField(h.title);
+    const varMi = await Anc.findAll({ where: { url: url }, raw: true });
+    if (varMi.length > 0) continue; // daha önce eklenmiş, tekrar ekleme
+    await Anc.create({
+      title: h.title, exp: h.exp, isactive: true, url: url,
+      userId: h.yazar.id,
+      createdAt: new Date(h.tarih) // haberin tarihi (gerçek haberlerden eski)
+    });
+  }
+}
+
+// index.js → await dummyData()
+async function populate() {
+  const categoryCount = await userCategory.count();
+  if (categoryCount == 0) await ilkVeriler(); // tablolar boşsa ilk verileri ekle
+  await demoHaberler();                       // Editör ve Gözlemci'nin haberleri yoksa ekle
 }
 
 module.exports = populate;

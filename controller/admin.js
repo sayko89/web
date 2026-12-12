@@ -26,6 +26,13 @@ const { uniqueSlug } = require("../helpers/slugfield");
 
 const hataMesaji = require("../helpers/hataMesaji"); // hata nesnesinden kullanıcı mesajı çıkarır
 
+// KULLANICIYA GÖRE YETKİLENDİRME (hocanın sunumu: Admin tüm blogları, moderatör sadece kendi bloglarını görür)
+// Admin her habere dokunabilir; Editör sadece kendi yazdığı habere.
+// Kullananlar: get_editAnc, post_editAnc, get_deleteAnc, post_deleteAnc
+function haberYetkisiVar(req, anc) {
+  return req.session.role == "Admin" || anc.userId == req.session.userid;
+}
+
 // ---------------- ANA SAYFA (istatistikler) ----------------
 // ┌ SAVUNMA: homePage
 // │ Route     : GET /admin   (routes/admin.js)
