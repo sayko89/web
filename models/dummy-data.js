@@ -7,7 +7,7 @@
 //
 // İlk veriler sadece usercategories tablosu BOŞSA eklenir. Böylece sunucu her yeniden
 // başladığında aynı veriler tekrar tekrar eklenmez.
-// Editör ve Gözlemci'nin ikişer haberi (demoHaberler) ise yoksa eklenir; dolu veritabanına da gelir.
+// Editör ve Gözlemci'nin ikişer haberi (demoHaberler) bir kez eklenir; dolu veritabanına da gelir.
 //
 // Giriş bilgileri:
 //   Admin    → admin@vapurgoz.com    / 123456
@@ -15,6 +15,8 @@
 //   Gözlemci → gozlemci@vapurgoz.com / 123456
 // ============================================================
 
+const fs = require("fs");
+const path = require("path");
 const bcrypt = require("bcryptjs"); // bcrypt ile aynı kullanım; saf JavaScript olduğu için Windows'ta kurulum sorunu çıkarmaz
 const slugField = require("../helpers/slugfield");
 const userCategory = require("./usercategory");
@@ -121,8 +123,9 @@ async function ilkVeriler() {
 // Amaç sunumda göstermek:
 //   - Editör panelde SADECE kendi 2 haberini görür (kullanıcıya göre yetki).
 //   - Admin, haber düzenle sayfasındaki "Yazan kişi" listesinde mevcut yazarı seçili görür ve değiştirebilir.
-// Veritabanı zaten doluysa ilkVeriler çalışmadığı için bunlar ayrı fonksiyonda:
-// her açılışta "bu haber var mı?" diye url'e (slug) bakılır, YOKSA eklenir, varsa dokunulmaz.
+// Veritabanı zaten doluysa ilkVeriler çalışmadığı için bunlar ayrı fonksiyonda.
+// Sadece bir kez çalışır (aşağıdaki populate → işaret dosyası); çalışırken de url'e (slug) bakıp
+// zaten var olan haberi tekrar eklemez.
 // Tarihleri gerçek haberlerden eski verildi → ana sayfadaki "son haberler"de gerçek haberler üstte kalır.
 // ------------------------------------------------------------
 async function demoHaberler() {
@@ -162,10 +165,24 @@ async function demoHaberler() {
 }
 
 // index.js → await dummyData()
+// Demo haberler SADECE BİR KEZ eklensin diye işaret dosyası (data/.demo-haberler-eklendi, GitHub'a gitmez).
+// Veritabanı boşsa: ilk veriler + demo haberler her zaman eklenir.
+// Veritabanı doluysa: işaret dosyası yoksa demo haberler bir kez eklenir; dosya varsa hiç bakılmaz.
+// Böylece admin bir demo haberi silerse ya da başlığını değiştirirse sunucu yeniden açıldığında
+// haber geri gelmez / ikinci kez eklenmez.
+const isaretDosyasi = path.join(__dirname, "../data/.demo-haberler-eklendi");
+
 async function populate() {
   const categoryCount = await userCategory.count();
-  if (categoryCount == 0) await ilkVeriler(); // tablolar boşsa ilk verileri ekle
-  await demoHaberler();                       // Editör ve Gözlemci'nin haberleri yoksa ekle
+  if (categoryCount == 0) {
+    // Boş veritabanı (ilk kurulum ya da veritabanı silinip yeniden açıldı): her şeyi ekle
+    await ilkVeriler();
+    await demoHaberler();
+  } else if (!fs.existsSync(isaretDosyasi)) {
+    // Dolu veritabanı ama demo haberler daha önce hiç eklenmemiş: bir kez ekle
+    await demoHaberler();
+  }
+  fs.writeFileSync(isaretDosyasi, "Demo haberler eklendi.\n"); // bundan sonra dolu veritabanında tekrar eklenmez
 }
 
 module.exports = populate;

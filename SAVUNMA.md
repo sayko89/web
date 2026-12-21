@@ -291,3 +291,22 @@ Hoca "bunu nerede yaptın?" diye sorarsa bu tablodan dosyayı aç.
 - Diğer tablolar normal yazılır: `SELECT * FROM ancs;`, `SELECT * FROM users;`, `SELECT * FROM Sessions;`
 - Yabancı anahtarları görmek: tabloya sağ tık → Alter Table → Foreign Keys sekmesi.
   `ancs`, `users`, `photos` → RESTRICT; `menus` → SET NULL (bilerek, yukarıya bak).
+
+## 10. Uçtan uca testte bulunan güvenlik ve hata düzeltmeleri
+
+Hoca "bunu neden böyle yazdın?" derse kısa cevaplar:
+
+| Ne | Nerede | Neden |
+|---|---|---|
+| **Çıkış, silme bitince yönlendiriyor** | `controller/auth.js → signout`: `req.session.destroy(err => { ... res.redirect(...) })` | Derste `await req.session.destroy()` yazılıyordu. Ama `destroy` Promise döndürmüyor, callback alıyor; `await` beklemiyor. Bizde `online.js` her istekte oturuma yazdığı için silme bitmeden gelen istek oturumu geri yazıyordu ve bazen çıkış yapılamıyordu. Silme bitince yönlendirince sorun çözüldü |
+| **Rol her istekte veritabanından okunuyor** | `middleware/local.js` | Rol girişte oturuma yazılıyor. Admin bir kullanıcının rolünü değiştirir ya da onu silerse, o kullanıcı çıkış yapana kadar eski yetkisiyle kalıyordu. Artık her istekte rol tazeleniyor; silinen hesabın girişi düşüyor |
+| **Yüklenen dosyanın uzantısı türünden geliyor** | `helpers/upload.js` | Dosya adı `x.html` olup türü resim gibi gösterilirse `.html` olarak kaydedilip sayfa gibi açılabilirdi. Artık uzantı dosyanın türünden (`image/png` → `.png`) veriliyor |
+| **Girişten sonra sadece site içi adrese dönülüyor** | `controller/auth.js → postLogin` | `/auth/login?url=https://baska-site.com` gibi bir link kullanıcıyı girişten sonra yabancı siteye götürebilirdi. Artık `url` sadece `/` ile başlayan site içi adres olabilir |
+| **Alt menülü menü başka menünün altına taşınamıyor** | `controller/menu.js → post_editMenu` | Menü iki seviyeli. Taşınsaydı alt menüleri üçüncü seviyede kalıp kaybolurdu |
+| **Sayfa numarası, olmayan kayıt, eksik alan** | `user.js → newsList`, `admin.js`, `menu.js`, `auth.js` | `?page=-1`, `/admin/edit/anc/9999` gibi adresler ya da eksik form alanları hata sayfası (500) yerine ilk sayfa, 404 ya da uyarı gösteriyor |
+| **Veritabanı hataları Türkçe** | `helpers/hataMesaji.js` | İngilizce SQL mesajı kullanıcıya gösterilmiyor; ayrıntısı terminale yazılıyor |
+| **Demo haberler bir kez ekleniyor** | `models/dummy-data.js` + `data/.demo-haberler-eklendi` | Dolu veritabanında demo haberler bir kez eklenip işaret dosyası yazılıyor; silinen demo haber yeniden başlatınca geri gelmiyor |
+
+Bilerek hocanın yöntemiyle bırakılanlar: "Beni hatırla" şifreyi cookie'ye yazıyor, "Linkli Evet" GET ile siliyor.
+`npm audit` uyarıları csurf, Sequelize ve nodemon'un iç paketlerinden geliyor; `npm audit fix --force` bu paketleri
+çok eski sürümlere düşürüp projeyi bozacağı için çalıştırılmadı.
