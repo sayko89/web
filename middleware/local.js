@@ -15,10 +15,29 @@
 const { Op } = require("sequelize");
 const db = require("../data/db");
 const Visitor = require("../models/visitor");
+const Users = require("../models/users");
+const userCategory = require("../models/usercategory");
 const { getMenuTree } = require("../helpers/menuTree");
 
 module.exports = async (req, res, next) => {
   try {
+    // Oturumdaki rol girişte yazıldı. Admin o arada rolü değiştirmiş ya da hesabı silmiş olabilir
+    // → her istekte veritabanından tazele, hesap yoksa girişi düşür.
+    if (req.session.isAuth) {
+      const user = await Users.findByPk(req.session.userid, {
+        include: { model: userCategory, attributes: ["categoryname"] }
+      });
+      if (user) {
+        req.session.fullname = user.name + " " + user.surname;
+        req.session.role = user.usercategory.categoryname;
+      } else {
+        delete req.session.isAuth;
+        delete req.session.userid;
+        delete req.session.fullname;
+        delete req.session.role;
+      }
+    }
+
     res.locals.isAuth = req.session.isAuth || false;
     res.locals.fullname = req.session.fullname;
     res.locals.userid = req.session.userid;  // giriş yapan kullanıcının id'si (ör. kendi rolünü değiştirememesi için)

@@ -20,6 +20,9 @@
 const multer = require("multer");
 const path = require("path");
 
+// İzin verilen resim türleri ve kaydedilecek uzantıları
+const uzantilar = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif" };
+
 const storage = multer.diskStorage({
   // Dosya nereye kaydedilecek?
   destination: (req, file, cb) => {
@@ -27,8 +30,9 @@ const storage = multer.diskStorage({
   },
   // Dosyanın adı ne olacak?
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();          // ".jpg"
-    const base = path.basename(file.originalname, ext)
+    // Uzantı dosya adından değil türünden gelir: "x.html" adlı sahte resim .html olarak kaydedilip sayfa gibi açılamaz
+    const ext = uzantilar[file.mimetype];                                // ".jpg"
+    const base = path.basename(file.originalname, path.extname(file.originalname))
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);           // "vapur-fotografi"
     cb(null, Date.now() + "-" + base + ext);                              // "1734000000000-vapur-fotografi.jpg"
   }
@@ -36,7 +40,7 @@ const storage = multer.diskStorage({
 
 // Sadece resim dosyalarına izin ver
 function fileFilter(req, file, cb) {
-  const izinli = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  const izinli = Object.keys(uzantilar);
   if (izinli.includes(file.mimetype)) {
     cb(null, true); // kabul et → req.file dolar
   } else {

@@ -80,7 +80,7 @@ exports.post_addMenu = async (req, res, next) => {
 exports.get_editMenu = async (req, res, next) => {
   try {
     const data = await Menu.findByPk(req.params.id);
-    if (!data) return next("Menü bulunamadı");
+    if (!data) return next(); // kayıt yok → 404 middleware'i
     const parents = await Menu.findAll({ where: { parentId: null }, order: [["sort", "ASC"]] });
     res.render("admin/edit-menu", { title: "Menü Düzelt", contentTitle: "Menü Düzelt", data, parents });
   } catch (err) { next(err); }
@@ -93,9 +93,14 @@ exports.get_editMenu = async (req, res, next) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editMenu = async (req, res, next) => {
   const menu = await Menu.findByPk(req.params.id);
-  if (!menu) return next("Menü bulunamadı");
+  if (!menu) return next(); // kayıt yok → 404 middleware'i
   try {
     if (!req.body.title || req.body.title.trim() == "") throw new Error("Menü adı boş olamaz.");
+    // Site menüsü iki seviyelidir (ana menü → alt menü). Alt menüsü olan bir menü başka menünün altına
+    // taşınırsa kendi alt menüleri üçüncü seviyede kalır ve hiçbir yerde görünmez → izin verme.
+    if (req.body.parentId && await Menu.count({ where: { parentId: menu.id } }) > 0) {
+      throw new Error("Bu menünün alt menüleri var. Önce onları başka bir menüye taşıyın.");
+    }
     menu.title = req.body.title;
     menu.url = await uniqueSlug(Menu, slugField(req.body.title), menu.id); // kendi slug'ı çakışma sayılmaz
     menu.link = req.body.link || null;

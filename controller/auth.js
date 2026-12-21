@@ -37,7 +37,8 @@ exports.getLogin = (req, res) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.postLogin = async (req, res, next) => {
   try {
-    const email = req.body.email; // formdaki name="email" alanı
+    const email = String(req.body.email || "");       // formdaki name="email" alanı (hiç gelmezse boş yazı)
+    const password = String(req.body.password || ""); // formdaki name="password" alanı
 
     // findAll → dizi döner (hocanın kalıbı). include → JOIN ile kullanıcının rol adını da getir.
     const user = await Users.findAll({
@@ -49,7 +50,7 @@ exports.postLogin = async (req, res, next) => {
       return res.redirect("login");
     }
 
-    if (!(await bcrypt.compare(req.body.password, user[0].password))) { // şifre uyuşmuyorsa
+    if (!(await bcrypt.compare(password, user[0].password))) { // şifre uyuşmuyorsa
       req.session.message = { text: "Şifre hatalı", class: "warning" };
       return res.redirect("login");
     }
@@ -79,8 +80,10 @@ exports.postLogin = async (req, res, next) => {
 
     // 5) Yönlendir: isAuth bizi bir sayfadan buraya getirdiyse oraya, yoksa role göre
     // isAuth bizi /auth/login?url=/admin/... adresine göndermişse girişten sonra oraya dön (hocanın kalıbı)
+    // Sadece site içi adresler kabul edilir: "/" ile başlamalı, "//" ya da "/\" ile başlamamalı.
+    // Yoksa /auth/login?url=https://baska-site.com linki kullanıcıyı girişten sonra yabancı siteye götürürdü.
     const url = req.query.url;
-    if (url) return res.redirect(url);
+    if (typeof url == "string" && /^\/(?![\/\\])/.test(url)) return res.redirect(url);
     if (req.session.role === "Admin" || req.session.role === "Editör") return res.redirect("/admin");
     return res.redirect("/");
   } catch (err) {
@@ -110,7 +113,7 @@ exports.postRegister = async (req, res, next) => {
   try {
     // Kullanıcı zaten kayıtlıysa login sayfasına yönlendir. redirect ile parametre gönderilemediği için
     // mesaj SESSION ile taşınır (hocanın sunumu: Sayfalar Arasında Bilgi Taşıma).
-    const user = await Users.findAll({ where: { email: req.body.email }, raw: true });
+    const user = await Users.findAll({ where: { email: String(req.body.email || "") }, raw: true });
     if (user.length > 0) {
       req.session.message = { text: "Bu e-posta zaten kayıtlı. Giriş yapabilirsiniz.", class: "warning" };
       return res.redirect("/auth/login");
@@ -142,7 +145,12 @@ exports.postRegister = async (req, res, next) => {
 // │ Route     : GET /auth/signout   (routes/auth.js)
 // │ Sonuç     : redirect → /auth/login
 // └ CSRF token: form yok
-exports.signout = async (req, res) => {
-  await req.session.destroy(); // oturumu tamamen siler (Sessions tablosundaki satır da silinir)
-  res.redirect("/auth/login");
+exports.signout = (req, res, next) => {
+  // destroy oturumu tamamen siler (Sessions tablosundaki satır da silinir).
+  // Promise döndürmez, callback alır: silme BİTİNCE yönlendiriyoruz. Beklemezsek tarayıcının
+  // sonraki isteği eski oturumu okuyup geri yazabilir ve kullanıcı çıkış yapamamış olur.
+  req.session.destroy(err => {
+    if (err) return next(err);
+    res.redirect("/auth/login");
+  });
 };

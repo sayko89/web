@@ -65,7 +65,8 @@ exports.homePage = async (req, res, next) => {
 //   findAndCountAll → hem o sayfanın kayıtlarını (rows) hem toplam kayıt sayısını (count) verir.
 exports.newsList = async (req, res, next) => {
   const size = 3;
-  const page = req.query.page ? Number(req.query.page) - 1 : 0;
+  let page = (parseInt(req.query.page) || 1) - 1;  // ?page=abc gibi sayı olmayan değerde ilk sayfa
+  if (page < 0 || page > 1000000) page = 0;        // ?page=-1 → OFFSET eksi olamaz, ilk sayfayı göster
   try {
     const { rows, count } = await Anc.findAndCountAll({
       where: { isactive: true },
@@ -302,7 +303,7 @@ exports.post_changePassword = async (req, res, next) => {
     const user = await Users.findByPk(req.session.userid);
 
     // 1) Mevcut şifre doğru mu? (veritabanındaki hash ile karşılaştır)
-    const match = await bcrypt.compare(current, user.password);
+    const match = await bcrypt.compare(String(current || ""), user.password);
     if (!match) {
       req.session.message = { text: "Mevcut şifre hatalı.", class: "danger" };
       return res.redirect("/profilim");

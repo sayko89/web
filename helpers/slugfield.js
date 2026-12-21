@@ -35,6 +35,7 @@ function slugField(str) {
 //   "kadikoy-hatti" boşsa onu, doluysa "kadikoy-hatti-2", "kadikoy-hatti-3"... döndürür.
 //   haricId: düzenlenen kaydın kendi id'si (kendi slug'ıyla çakışmış sayılmasın diye).
 async function uniqueSlug(Model, slug, haricId) {
+  if (slug == "") slug = "icerik"; // başlık sadece sembolse ("!!!") slug boş kalır, /haber/ adresi açılmazdı
   let aday = slug;
   let sayac = 2;
   while (true) {

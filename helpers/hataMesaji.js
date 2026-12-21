@@ -13,6 +13,15 @@ function hataMesaji(err) {
     for (const e of err.errors) msg += e.message + " "; // her hatanın mesajını biriktir
     return msg.trim();
   }
+  // Veritabanının İngilizce SQL mesajını kullanıcıya göstermiyoruz, ayrıntıyı terminale yazıyoruz
+  if (err.name == "SequelizeForeignKeyConstraintError") {
+    console.log("Hatamız=", err.message);
+    return "Seçilen kayıt (hat, rol, kullanıcı) bulunamadı.";
+  }
+  if (err.name == "SequelizeDatabaseError") {
+    console.log("Hatamız=", err.message);
+    return "Girilen bilgilerden biri çok uzun ya da geçersiz.";
+  }
   return err.message || err;
 }
 

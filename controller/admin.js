@@ -91,7 +91,7 @@ exports.get_addAnc = (req, res) => {
 exports.post_addAnc = async (req, res, next) => {
   try {
     // 1) Elle (manual) doğrulama: kural bozulursa throw → catch bloğu (hocanın sunumu: Java Script Errors and Validations)
-    if (req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
+    if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
 
     // 2) Aynı başlıkla haber varsa slug'ın sonuna -2, -3 eklenir
     const url = await uniqueSlug(Anc, slugField(req.body.title));
@@ -124,7 +124,7 @@ exports.post_addAnc = async (req, res, next) => {
 exports.get_editAnc = async (req, res, next) => {
   try {
     const data = await Anc.findByPk(req.params.id); // findByPk = primary key (id) ile bul
-    if (!data) return next("Haber bulunamadı");
+    if (!data) return next(); // kayıt yok → 404 middleware'i
     if (!haberYetkisiVar(req, data)) {
       req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
       return res.redirect("/admin/list/anc");
@@ -143,12 +143,12 @@ exports.get_editAnc = async (req, res, next) => {
 exports.post_editAnc = async (req, res, next) => {
   try {
     const anc = await Anc.findByPk(req.body.noticeid); // formdaki gizli noticeid (hocanın post_editAnc'i gibi)
-    if (!anc) return next("Haber bulunamadı");
+    if (!anc) return next(); // kayıt yok → 404 middleware'i
     if (!haberYetkisiVar(req, anc)) {
       req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
       return res.redirect("/admin/list/anc");
     }
-    if (req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
+    if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
     anc.title = req.body.title;
     anc.exp = req.body.explain;
     anc.isactive = req.body.isActive ? true : false;
@@ -285,7 +285,7 @@ exports.get_editUser = async (req, res, next) => {
     const message = req.session.message;
     delete req.session.message;
     const data = await Users.findByPk(req.params.id, { attributes: ["id", "name", "surname", "email", "usercategoryId"] });
-    if (!data) return next("Kullanıcı bulunamadı");
+    if (!data) return next(); // kayıt yok → 404 middleware'i
     const category = await userCategory.findAll({ raw: true }); // rol seçimi için
     res.render("admin/edit-user", { title: "Kullanıcı Düzelt", contentTitle: "Kullanıcı Düzelt", data, category, message });
   } catch (err) { next(err); }
@@ -298,7 +298,7 @@ exports.get_editUser = async (req, res, next) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editUser = async (req, res, next) => {
   const user = await Users.findByPk(req.params.id);
-  if (!user) return next("Kullanıcı bulunamadı");
+  if (!user) return next(); // kayıt yok → 404 middleware'i
   try {
     // Aynı e-posta başka bir kullanıcıda var mı? (kendisi hariç)
     const other = await Users.findAll({ where: { email: req.body.email }, raw: true }); // dizi döner
