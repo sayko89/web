@@ -1,4 +1,4 @@
-# Vapurgöz 🚢 — Her vapur, Marmara'nın gözü
+# Vapurgöz  — Her vapur, Marmara'nın gözü
 
 Marmara Denizi'ndeki müsilaj ve kirliliği, vapurlardan çekilen fotoğraflarla takip eden bir gözlem portalı.
 **YZM309 Web Programlama** dersi final projesi — Safiye Özkan.
