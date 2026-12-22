@@ -1,7 +1,7 @@
 // ============================================================
 // models/photo.js  →  RESİM GALERİSİ TABLOSU (YENİ)
 // ------------------------------------------------------------
-// Kriter: "Resim Galerisi". Hocanın şartı:
+// Özellik: "Resim Galerisi". Kurallar:
 //   - Resim internetten link olarak ÇEKİLMEYECEK, dosya olarak YÜKLENECEK (upload).
 //   - Dosyanın kendisi sunucudaki klasöre kaydedilir: public/images/fotogaleri/
 //   - Veritabanına sadece dosyanın ADI ve YOLU yazılır (resmin kendisi değil).

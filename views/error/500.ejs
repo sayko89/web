@@ -1,4 +1,4 @@
-<%# views/error/500.ejs → Sunucu hatası sayfası (hocanın sunumu: Global (bir noktadan) hata yönetimi).
+<%# views/error/500.ejs → Sunucu hatası sayfası (bütün hatalar tek noktada, index.js'teki hata middleware'inde yakalanır).
     Controller'larda catch bloğunda next(err) yazılınca istek index.js'teki 4 parametreli
     hata middleware'ine gelir, o da bu sayfayı err bilgisiyle render eder. %>
 <%- include("../partials/head") %>

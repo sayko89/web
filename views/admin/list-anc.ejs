@@ -34,7 +34,7 @@
     </tbody>
   </table>
 </div>
-<%# ===== SİLME ONAY PENCERESİ (modal) — hocanın list-anc.ejs'indeki yapı =====
+<%# ===== SİLME ONAY PENCERESİ (modal) =====
     1) Listedeki Sil butonu: data-id ve data-title ile kaydın bilgisini taşır, modal'ı açar.
     2) Aşağıdaki jQuery kodu bu bilgileri pencereye yazar:
        - #id ve #title etiketlerine id/başlık,
@@ -48,7 +48,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
       </div>
       <form action="/admin/delete/anc" method="post">
-        <%# csrfToken her istekte gelmeyebilir (sadece csrf middleware'i eklenen route'larda var) → typeof ile kontrol (hocanın list-anc'ı gibi) %>
+        <%# csrfToken her istekte gelmeyebilir (sadece csrf middleware'i eklenen route'larda var) → typeof ile kontrol %>
         <% if (typeof(csrfToken) != "undefined") { %>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <% } %>

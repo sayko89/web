@@ -1,7 +1,7 @@
 // ============================================================
 // models/visitor.js  →  ZİYARETÇİ SAYACI TABLOSU (YENİ)
 // ------------------------------------------------------------
-// Kriter: "Ziyaretçi Sayacı". Hocanın şartları:
+// Özellik: "Ziyaretçi Sayacı". Kurallar:
 //   - Hazır sayaç / başka siteden çekme / değişkende tutma YOK → veritabanında tutulur.
 //     (Değişkende tutulursa sunucu kapanınca sıfırlanır.)
 //   - IP kontrollü: aynı IP belli bir süre içinde sayfayı yenilerse sayaç ARTMAZ.

@@ -13,7 +13,7 @@ const { DataTypes } = require("sequelize");
 const db = require("../data/db");
 
 const Line = db.define("line", {
-  // validate: kayıt veritabanına gitmeden önce Sequelize kontrol eder (hocanın sunumu: Model Validations)
+  // validate: kayıt veritabanına gitmeden önce Sequelize kontrol eder
   name: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: { msg: "Hat adı boş olamaz." } } },
   url: { type: DataTypes.STRING(150), allowNull: false } // slug
 }, { timestamps: true });

@@ -1,5 +1,5 @@
 // ============================================================
-// controller/auth.js  →  GİRİŞ / ÇIKIŞ (hocanın auth.js dosyası)
+// controller/auth.js  →  GİRİŞ / ÇIKIŞ
 // ------------------------------------------------------------
 // Bağlantı: routes/auth.js → bu fonksiyonlar → views/auth/login.ejs
 //   GET  /auth/login   → getLogin   (formu göster)
@@ -14,7 +14,7 @@ const Users = require("../models/users");
 const userCategory = require("../models/usercategory");
 const hataMesaji = require("../helpers/hataMesaji");
 
-// ┌ SAVUNMA: getLogin
+// ┌ getLogin
 // │ Route     : GET /auth/login   (routes/auth.js)
 // │ Sonuç     : render → views/auth/login.ejs
 // └ CSRF token: formdaki gizli _csrf
@@ -31,7 +31,7 @@ exports.getLogin = (req, res) => {
   res.render("auth/login", { title: "Giriş Yap", message: message, authInfo: { email: email, password: password } });
 };
 
-// ┌ SAVUNMA: postLogin
+// ┌ postLogin
 // │ Route     : POST /auth/login   (routes/auth.js)
 // │ Sonuç     : redirect → url varsa oraya, Admin/Editör ise /admin, değilse /
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
@@ -40,7 +40,7 @@ exports.postLogin = async (req, res, next) => {
     const email = String(req.body.email || "");       // formdaki name="email" alanı (hiç gelmezse boş yazı)
     const password = String(req.body.password || ""); // formdaki name="password" alanı
 
-    // findAll → dizi döner (hocanın kalıbı). include → JOIN ile kullanıcının rol adını da getir.
+    // findAll → dizi döner. include → JOIN ile kullanıcının rol adını da getir.
     const user = await Users.findAll({
       where: { email: email },
       include: { model: userCategory, attributes: ["categoryname"] }
@@ -55,7 +55,7 @@ exports.postLogin = async (req, res, next) => {
       return res.redirect("login");
     }
 
-    // 3) BENİ HATIRLA (hocanın yöntemi)
+    // 3) BENİ HATIRLA
     //    Kullanıcı "beni hatırla" seçeneğini seçmişse e-posta ve şifreyi cookie olarak tarayıcıya yaz.
     //    Bir sonraki girişte getLogin bu cookie'leri okur ve formu doldurur.
     //    (Checkbox işaretlenmezse formdan hiç gönderilmez → req.body.cbhatirla undefined olur.)
@@ -71,7 +71,7 @@ exports.postLogin = async (req, res, next) => {
     }
 
     // 4) Doğruysa oturuma bilgileri yaz. Artık her istekte req.session'dan okunabilir.
-    // SAVUNMA: "Kullanıcının giriş yaptığını nerede tutuyorsun?" → bu satırlarda, oturumda (session).
+    // Kullanıcının giriş yaptığı bu satırlarda, oturumda (session) tutulur.
     //          Kontrolü middleware/isAuth.js yapar (req.session.isAuth), rolü middleware/isAdmin.js kontrol eder.
     req.session.isAuth = true;
     req.session.userid = user[0].id;
@@ -79,7 +79,7 @@ exports.postLogin = async (req, res, next) => {
     req.session.role = user[0].usercategory.categoryname; // "Admin", "Editör" veya "Gözlemci"
 
     // 5) Yönlendir: isAuth bizi bir sayfadan buraya getirdiyse oraya, yoksa role göre
-    // isAuth bizi /auth/login?url=/admin/... adresine göndermişse girişten sonra oraya dön (hocanın kalıbı)
+    // isAuth bizi /auth/login?url=/admin/... adresine göndermişse girişten sonra oraya dön
     // Sadece site içi adresler kabul edilir: "/" ile başlamalı, "//" ya da "/\" ile başlamamalı.
     // Yoksa /auth/login?url=https://baska-site.com linki kullanıcıyı girişten sonra yabancı siteye götürürdü.
     const url = req.query.url;
@@ -91,11 +91,11 @@ exports.postLogin = async (req, res, next) => {
   }
 };
 
-// ---------------- KAYIT OL (hocanın sunumu: Authentication → User Register) ----------------
+// ---------------- KAYIT OL ----------------
 // Siteye kayıt olan herkes "Gözlemci" rolüyle açılır (fotoğraf yükleyebilir, panele giremez).
 // Admin ve Editör hesaplarını sadece Admin, panelden açar.
 
-// ┌ SAVUNMA: getRegister
+// ┌ getRegister
 // │ Route     : GET /auth/register   (routes/auth.js, csrf middleware'i ekli)
 // │ Sonuç     : render → views/auth/register.ejs
 // └ CSRF token: formdaki gizli _csrf
@@ -103,7 +103,7 @@ exports.getRegister = (req, res) => {
   res.render("auth/register", { title: "Kayıt Ol", values: {} });
 };
 
-// ┌ SAVUNMA: postRegister
+// ┌ postRegister
 // │ Route     : POST /auth/register   (routes/auth.js)
 // │ Sonuç     : başarılı → redirect /auth/login (session message ile "kayıt tamam")
 // │             e-posta zaten kayıtlı → redirect /auth/login (session message ile uyarı)
@@ -112,7 +112,7 @@ exports.getRegister = (req, res) => {
 exports.postRegister = async (req, res, next) => {
   try {
     // Kullanıcı zaten kayıtlıysa login sayfasına yönlendir. redirect ile parametre gönderilemediği için
-    // mesaj SESSION ile taşınır (hocanın sunumu: Sayfalar Arasında Bilgi Taşıma).
+    // mesaj SESSION ile taşınır.
     const user = await Users.findAll({ where: { email: String(req.body.email || "") }, raw: true });
     if (user.length > 0) {
       req.session.message = { text: "Bu e-posta zaten kayıtlı. Giriş yapabilirsiniz.", class: "warning" };
@@ -141,7 +141,7 @@ exports.postRegister = async (req, res, next) => {
   }
 };
 
-// ┌ SAVUNMA: signout
+// ┌ signout
 // │ Route     : GET /auth/signout   (routes/auth.js)
 // │ Sonuç     : redirect → /auth/login
 // └ CSRF token: form yok

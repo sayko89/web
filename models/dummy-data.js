@@ -1,5 +1,5 @@
 // ============================================================
-// models/dummy-data.js  →  İLK VERİLER (hocanın dummy-data.js dosyası)
+// models/dummy-data.js  →  İLK VERİLER
 // ------------------------------------------------------------
 // Proje ilk kez çalıştığında tablolar boş olur. Bu dosya:
 //   roller, kullanıcılar, menüler, vapur hatları, haberler ve örnek fotoğrafları ekler.
@@ -104,7 +104,7 @@ async function ilkVeriler() {
 
   // ---------- 6) BAŞLANGIÇ FOTOĞRAFI ----------
   // Dosya public/images/fotogaleri/ klasöründe duruyor (Wikimedia Commons'tan, serbest lisanslı).
-  // Veritabanına resmin kendisi değil, sadece adı ve yolu yazılıyor (hocanın şartı).
+  // Veritabanına resmin kendisi değil, sadece adı ve yolu yazılıyor.
   // Diğer fotoğraflar admin panelinden (Fotoğraflar → Fotoğraf yükle) yüklenecek.
   const filename = "bogazda-sehir-hatti-vapuru.jpg";
   await Photo.create({
@@ -120,7 +120,7 @@ async function ilkVeriler() {
 
 // ------------------------------------------------------------
 // demoHaberler: Editör ve Gözlemci hesaplarına ikişer haber.
-// Amaç sunumda göstermek:
+// Amaç:
 //   - Editör panelde SADECE kendi 2 haberini görür (kullanıcıya göre yetki).
 //   - Admin, haber düzenle sayfasındaki "Yazan kişi" listesinde mevcut yazarı seçili görür ve değiştirebilir.
 // Veritabanı zaten doluysa ilkVeriler çalışmadığı için bunlar ayrı fonksiyonda.

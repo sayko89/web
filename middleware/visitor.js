@@ -1,9 +1,9 @@
 // ============================================================
 // middleware/visitor.js  →  IP KONTROLLÜ ZİYARETÇİ SAYACI (YENİ)
 // ------------------------------------------------------------
-// Kriter: "Ziyaretçi Sayacı". Her istekte çalışır (index.js → app.use(visitorCounter)).
+// Özellik: "Ziyaretçi Sayacı". Her istekte çalışır (index.js → app.use(visitorCounter)).
 //
-// Kural (hocanın istediği):
+// Kural:
 //   - Bu IP'yi ilk kez görüyorsak → yeni kayıt aç, 1 kez say.
 //   - Daha önce gördüysek ve son sayıldığı andan bu yana 3 SAATTEN AZ geçtiyse → SAYMA
 //     (sayfayı yenilemek, sayfalar arasında gezmek sayacı şişirmez).

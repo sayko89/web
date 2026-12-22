@@ -1,7 +1,7 @@
 // ============================================================
 // middleware/isObserver.js  →  "GÖZLEMCİ Mİ?" KONTROLÜ
 // ------------------------------------------------------------
-// Hocanın şartı: en az 3 kullanıcı türü olmalı ve yetkili kullanıcı giriş yapınca
+// En az 3 kullanıcı türü var ve yetkili kullanıcı giriş yapınca
 // kullanıcı tarafında ekstra menüler açılmalı.
 //   Ziyaretçi → giriş yapmamış, sadece genel sayfaları görür
 //   Gözlemci  → giriş yapınca "Gözlem Yükle" ve "Gözlemlerim" menüleri açılır

@@ -1,5 +1,5 @@
 // ============================================================
-// models/usercategory.js  →  KULLANICI ROLLERİ TABLOSU (hocada aynı isimle var)
+// models/usercategory.js  →  KULLANICI ROLLERİ TABLOSU
 // ------------------------------------------------------------
 // Tablo adı: usercategories
 // Kayıtlar (models/dummy-data.js ekler):

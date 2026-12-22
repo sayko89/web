@@ -4,9 +4,9 @@
   views/auth/login.ejs → /auth/login. controller/auth.js → getLogin
   Form POST ile /auth/login adresine gider → postLogin.
   name="email" → req.body.email, name="password" → req.body.password
-  _csrf gizli alanı: CSRF koruması (hoca: POST edilen BÜTÜN formlarda olmalı)
+  _csrf gizli alanı: CSRF koruması
   action="" → form bulunduğu adrese (ör. /auth/login?url=/admin/list/anc) POST edilir.
-  Böylece controller req.query.url ile girişten sonra nereye döneceğini bilir (hocanın kalıbı).
+  Böylece controller req.query.url ile girişten sonra nereye döneceğini bilir.
 %>
 <%- include("../partials/head") %>
 <%- include("../partials/navbar") %>

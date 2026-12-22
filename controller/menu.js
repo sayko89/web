@@ -15,7 +15,7 @@ const { uniqueSlug } = require("../helpers/slugfield");
 const hataMesaji = require("../helpers/hataMesaji");
 
 // GET /admin/list/menu → ana menüleri alt menüleriyle listele
-// ┌ SAVUNMA: listMenu
+// ┌ listMenu
 // │ Route     : GET /admin/list/menu   (routes/admin.js)
 // │ Sonuç     : render → views/admin/list-menu.ejs
 // └ CSRF token: sil formlarında gizli _csrf
@@ -31,7 +31,7 @@ exports.listMenu = async (req, res, next) => {
 };
 
 // GET /admin/add/menu → form; "üst menü" seçimi için ana menüleri gönder
-// ┌ SAVUNMA: get_addMenu
+// ┌ get_addMenu
 // │ Route     : GET /admin/add/menu   (routes/admin.js)
 // │ Sonuç     : render → views/admin/add-menu.ejs
 // └ CSRF token: formdaki gizli _csrf
@@ -43,7 +43,7 @@ exports.get_addMenu = async (req, res, next) => {
 };
 
 // POST /admin/add/menu
-// ┌ SAVUNMA: post_addMenu
+// ┌ post_addMenu
 // │ Route     : POST /admin/add/menu   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/menu
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
@@ -61,7 +61,7 @@ exports.post_addMenu = async (req, res, next) => {
     });
     res.redirect("/admin/list/menu");
   } catch (err) {
-    // Hata olursa form mesajla ve girilen bilgilerle tekrar açılır (hocanın sunumu: Validation)
+    // Hata olursa form mesajla ve girilen bilgilerle tekrar açılır
     const parents = await Menu.findAll({ where: { parentId: null }, order: [["sort", "ASC"]] });
     res.render("admin/add-menu", {
       title: "Menü Ekle", contentTitle: "Menü Ekle", parents,
@@ -73,7 +73,7 @@ exports.post_addMenu = async (req, res, next) => {
 };
 
 // GET /admin/edit/menu/:id
-// ┌ SAVUNMA: get_editMenu
+// ┌ get_editMenu
 // │ Route     : GET /admin/edit/menu/:id   (routes/admin.js)
 // │ Sonuç     : render → views/admin/edit-menu.ejs
 // └ CSRF token: formdaki gizli _csrf
@@ -87,7 +87,7 @@ exports.get_editMenu = async (req, res, next) => {
 };
 
 // POST /admin/edit/menu/:id
-// ┌ SAVUNMA: post_editMenu
+// ┌ post_editMenu
 // │ Route     : POST /admin/edit/menu/:id   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/menu
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
@@ -122,7 +122,7 @@ exports.post_editMenu = async (req, res, next) => {
 };
 
 // POST /admin/delete/menu → alt menüleri varsa önce onları ana menüye çevir, sonra sil
-// ┌ SAVUNMA: post_deleteMenu
+// ┌ post_deleteMenu
 // │ Route     : POST /admin/delete/menu   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/menu
 // └ CSRF token: list-menu.ejs'teki sil formunun _csrf'si

@@ -1,8 +1,8 @@
 // ============================================================
-// controller/user.js  →  KULLANICI (ZİYARETÇİ) TARAFI SAYFALARI (hocanın user.js dosyası)
+// controller/user.js  →  KULLANICI (ZİYARETÇİ) TARAFI SAYFALARI
 // ------------------------------------------------------------
 // Bağlantı: routes/user.js → bu fonksiyonlar → views/user/*.ejs
-// Kullanıcı tarafındaki tüm linkler SLUG ile (hocanın Slugify şartı):
+// Kullanıcı tarafındaki tüm linkler SLUG ile:
 //   /haber/:slug   /galeri/:slug   /sayfa/:slug
 // ============================================================
 
@@ -19,7 +19,7 @@ const hataMesaji = require("../helpers/hataMesaji");
 
 // ---------------- ANA SAYFA ----------------
 // GET /  → slider için son fotoğraflar + son 3 haber
-// ┌ SAVUNMA: homePage
+// ┌ homePage
 // │ Route     : GET /   (routes/user.js)
 // │ Sonuç     : render → views/user/index.ejs
 // └ CSRF token: form yok
@@ -53,11 +53,11 @@ exports.homePage = async (req, res, next) => {
 
 // ---------------- HABERLER ----------------
 // GET /haberler → sadece aktif (isactive = true) haberler
-// ┌ SAVUNMA: newsList
+// ┌ newsList
 // │ Route     : GET /haberler   ve   /haberler?page=2   (routes/user.js)
 // │ Sonuç     : render → views/user/news-list.ejs (+ partials/pagination.ejs)
 // └ CSRF token: form yok
-// SAYFALAMA (hocanın sunumu: Blog-List sayfalama, limit ve offset):
+// SAYFALAMA:
 //   size   = bir sayfada kaç haber (3)
 //   page   = adresteki ?page=  (yoksa 0. sayfa). Linkler 1'den başlar, biz 1 çıkarıyoruz.
 //   limit  = kaç kayıt getir   → SQL: LIMIT 3
@@ -84,18 +84,18 @@ exports.newsList = async (req, res, next) => {
 };
 
 // GET /haber/:slug → slug'a göre tek haber
-// Hocanın user.js'indeki viewAnc ile aynı mantık: url kolonunda slug aranır.
-// ┌ SAVUNMA: newsDetail
+// url kolonunda slug aranır.
+// ┌ newsDetail
 // │ Route     : GET /haber/:slug   (routes/user.js)
 // │ Sonuç     : render → views/user/news-detail.ejs
 // └ CSRF token: form yok
 exports.newsDetail = async (req, res, next) => {
   try {
-    // findAll → dizi döner; slug tek olduğu için ilk eleman [0] bizim haberimiz (hocanın viewAnc kalıbı)
+    // findAll → dizi döner; slug tek olduğu için ilk eleman [0] bizim haberimiz
     const selectedData = await Anc.findAll({ where: { url: req.params.slug, isactive: true } });
     if (selectedData.length == 0) return next(); // bulunamazsa 404 middleware'ine düşsün
     const anc = selectedData[0];
-    // Yan taraftaki "Diğer haberler" listesi için bütün aktif haberler (hocanın viewAnc'indeki allData gibi)
+    // Yan taraftaki "Diğer haberler" listesi için bütün aktif haberler
     const allData = await Anc.findAll({ where: { isactive: true }, order: [["createdAt", "DESC"], ["id", "DESC"]], raw: true });
     res.render("user/news-detail", { title: anc.title, anc, data: allData });
   } catch (err) { next(err); }
@@ -104,7 +104,7 @@ exports.newsDetail = async (req, res, next) => {
 // ---------------- GALERİ ----------------
 // GET /galeri        → tüm onaylı fotoğraflar
 // GET /galeri/:slug  → sadece o hattın fotoğrafları
-// ┌ SAVUNMA: gallery
+// ┌ gallery
 // │ Route     : GET /galeri  ve  GET /galeri/:slug   (routes/user.js)
 // │ Sonuç     : render → views/user/gallery.ejs
 // └ CSRF token: form yok
@@ -129,7 +129,7 @@ exports.gallery = async (req, res, next) => {
 
 // ---------------- MENÜ İÇERİK SAYFALARI ----------------
 // GET /sayfa/:slug → admin'in menüler kısmından eklediği içerik sayfası
-// ┌ SAVUNMA: page
+// ┌ page
 // │ Route     : GET /sayfa/:slug   (routes/user.js)
 // │ Sonuç     : render → views/user/page.ejs
 // └ CSRF token: form yok
@@ -165,7 +165,7 @@ async function buildSitemap() {
 }
 
 // GET /site-haritasi → ağaç olarak HTML sayfa
-// ┌ SAVUNMA: sitemap
+// ┌ sitemap
 // │ Route     : GET /site-haritasi   (routes/user.js)
 // │ Sonuç     : render → views/user/sitemap.ejs
 // └ CSRF token: form yok
@@ -177,7 +177,7 @@ exports.sitemap = async (req, res, next) => {
 };
 
 // GET /sitemap.xml → arama motorları için XML (aynı veriden üretilir)
-// ┌ SAVUNMA: sitemapXml
+// ┌ sitemapXml
 // │ Route     : GET /sitemap.xml   (routes/user.js)
 // │ Sonuç     : render → views/sitemap-xml.ejs (XML olarak)
 // └ CSRF token: form yok
@@ -199,7 +199,7 @@ exports.sitemapXml = async (req, res, next) => {
 // ================= GÖZLEMCİ SAYFALARI (giriş yapınca açılan ekstra menüler) =================
 
 // GET /gozlem/yukle → fotoğraf yükleme formu
-// ┌ SAVUNMA: get_upload
+// ┌ get_upload
 // │ Route     : GET /gozlem/yukle  (isAuth + isObserver)   (routes/user.js)
 // │ Sonuç     : render → views/user/observer-upload.ejs
 // └ CSRF token: dosya formu: token ADRESTE → action="/gozlem/yukle?_csrf=<%= csrfToken %>"
@@ -211,13 +211,13 @@ exports.get_upload = async (req, res, next) => {
 };
 
 // POST /gozlem/yukle → multer dosyayı kaydetti; gözlem ONAYSIZ kaydedilir, admin onaylayınca yayınlanır
-// ┌ SAVUNMA: post_upload
+// ┌ post_upload
 // │ Route     : POST /gozlem/yukle  (isAuth + isObserver + upload.single("image"))   (routes/user.js)
 // │ Sonuç     : redirect → /gozlemlerim
 // └ CSRF token: csurf req.query._csrf'yi kontrol eder
 exports.post_upload = async (req, res, next) => {
   try {
-    // Doğrulama (hocanın sunumu: throw → catch → formu mesajla tekrar aç)
+    // Doğrulama
     if (req.fileValidationError) throw new Error(req.fileValidationError); // upload.js resim olmayan dosyayı reddetti
     if (!req.file) throw new Error("Lütfen bir resim seçin.");
     if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
@@ -243,7 +243,7 @@ exports.post_upload = async (req, res, next) => {
 };
 
 // GET /gozlemlerim → giriş yapan kullanıcının kendi yüklediği fotoğraflar
-// ┌ SAVUNMA: myPhotos
+// ┌ myPhotos
 // │ Route     : GET /gozlemlerim  (isAuth + isObserver)   (routes/user.js)
 // │ Sonuç     : render → views/user/observer-list.ejs
 // └ CSRF token: form yok
@@ -260,7 +260,7 @@ exports.myPhotos = async (req, res, next) => {
 
 // ================= PROFİLİM (giriş yapan kullanıcıya açılan 3. özellik) =================
 
-// ┌ SAVUNMA: profile
+// ┌ profile
 // │ Route     : GET /profilim  (isAuth + isObserver)   (routes/user.js)
 // │ Sonuç     : render → views/user/profile.ejs
 // └ CSRF token: şifre değiştirme formundaki gizli _csrf input'u
@@ -293,7 +293,7 @@ exports.profile = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// ┌ SAVUNMA: post_changePassword
+// ┌ post_changePassword
 // │ Route     : POST /profilim/sifre  (isAuth + isObserver)   (routes/user.js)
 // │ Sonuç     : redirect → /profilim (mesajla)
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder

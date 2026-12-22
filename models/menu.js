@@ -1,9 +1,9 @@
 // ============================================================
-// models/menu.js  →  MENÜLER TABLOSU (YENİ - hocanın projesinde yok)
+// models/menu.js  →  MENÜLER TABLOSU
 // ------------------------------------------------------------
-// Kriter: "Site Map" → hoca DİNAMİK site haritası istiyor:
-//   "Admin panelden yeni menü eklediğimde site haritasına kendiliğinden eklensin,
-//    elle yazılmasın, veritabanından çekilsin."
+// Özellik: "Site Map" → DİNAMİK site haritası:
+//   Admin panelden yeni menü eklenince site haritasına kendiliğinden eklenir,
+//   elle yazılmaz, veritabanından çekilir.
 //
 // Bu yüzden menüler koda yazılmaz, bu tabloda durur. Aynı tablodan iki şey üretilir:
 //   1) Üstteki menü çubuğu (views/partials/navbar.ejs)
@@ -24,14 +24,14 @@ const { DataTypes } = require("sequelize");
 const db = require("../data/db");
 
 const Menu = db.define("menu", {
-  // validate: kayıt veritabanına gitmeden önce Sequelize kontrol eder (hocanın sunumu: Model Validations)
+  // validate: kayıt veritabanına gitmeden önce Sequelize kontrol eder
   title: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: { msg: "Menü adı boş olamaz." } } },
   url: { type: DataTypes.STRING(150), allowNull: false },    // slug (ör. "hakkimizda")
   link: {
     type: DataTypes.STRING(150),
     allowNull: true, // sabit adres (ör. "/haberler"), boş olabilir
     validate: {
-      // ÖZEL (custom) doğrulama fonksiyonu (hocanın sunumu: Custom Validations):
+      // ÖZEL (custom) doğrulama fonksiyonu:
       // kural bozulursa throw → Sequelize bunu SequelizeValidationError'a çevirir
       siteIciLink(value) {
         if (value && !value.startsWith("/")) throw new Error("Sabit link / ile başlamalı (ör. /galeri).");

@@ -1,5 +1,5 @@
 // ============================================================
-// models/users.js  →  KULLANICILAR TABLOSU (hocada aynı isimle var)
+// models/users.js  →  KULLANICILAR TABLOSU
 // ------------------------------------------------------------
 // Tablo adı: users
 // Şifre düz metin olarak SAKLANMAZ: bcrypt ile hash'lenir
@@ -15,7 +15,7 @@ const { DataTypes } = require("sequelize");
 const db = require("../data/db");
 
 const Users = db.define("users", {
-  // validate → kayıt veritabanına gitmeden önce Sequelize kontrol eder (hocanın sunumu: Model Validations).
+  // validate → kayıt veritabanına gitmeden önce Sequelize kontrol eder.
   // Bozulursa SequelizeValidationError → controller'daki catch bloğu mesajları formda gösterir.
   name: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: { msg: "Ad boş olamaz." } } },
   surname: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: { msg: "Soyad boş olamaz." } } },

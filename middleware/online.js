@@ -1,7 +1,7 @@
 // ============================================================
 // middleware/online.js  →  ONLINE KULLANICI İŞARETÇİSİ (YENİ)
 // ------------------------------------------------------------
-// Kriter: "Online Kullanıcı Sayısı" = ŞU AN sitede kaç kişi var?
+// Özellik: "Online Kullanıcı Sayısı" = ŞU AN sitede kaç kişi var?
 // (Ziyaretçi sayacıyla karıştırılmamalı: o "bugüne kadar toplam kaç kişi geldi" sorusudur.)
 //
 // HTTP'de kullanıcının sekmeyi kapattığını sunucu anlayamaz. Bu yüzden

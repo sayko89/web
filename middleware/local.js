@@ -1,5 +1,5 @@
 // ============================================================
-// middleware/local.js  →  HER SAYFANIN İHTİYAÇ DUYDUĞU ORTAK VERİLER (hocanın local.js dosyası)
+// middleware/local.js  →  HER SAYFANIN İHTİYAÇ DUYDUĞU ORTAK VERİLER
 // ------------------------------------------------------------
 // res.locals'a konan her değişken, o istekte render edilen TÜM EJS sayfalarından görülür.
 // Böylece aynı veriyi her controller'da render'a tek tek göndermek zorunda kalmayız.
@@ -42,10 +42,10 @@ module.exports = async (req, res, next) => {
     res.locals.fullname = req.session.fullname;
     res.locals.userid = req.session.userid;  // giriş yapan kullanıcının id'si (ör. kendi rolünü değiştirememesi için)
     res.locals.role = req.session.role; // "Admin" | "Editör" | "Gözlemci" | undefined (ziyaretçi)
-    // Rol bilgisi true/false olarak da her EJS'ye gider (hocanın sunumu: locals.js'te isAdmin, isModerator).
-    // Editör bizim projede hocanın "Moderator" rolünün karşılığı.
+    // Rol bilgisi true/false olarak da her EJS'ye gider.
+    // isModerator: Editör rolü (haber ekleyip düzenleyen yetkili).
     res.locals.isAdmin = req.session.role == "Admin";
-    res.locals.isModerator = req.session.role == "Editör"; // hocanın Moderator rolünün bizdeki karşılığı
+    res.locals.isModerator = req.session.role == "Editör"; // Editör = moderatör
     res.locals.currentPath = req.path;
 
     res.locals.menus = await getMenuTree();

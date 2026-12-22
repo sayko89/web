@@ -1,12 +1,12 @@
 <%#
-  views/admin/add-anc.ejs → /admin/add/anc (hocanın add-anc.ejs dosyası)
+  views/admin/add-anc.ejs → /admin/add/anc
   name değerleri controller'da req.body ile okunur:
     name="title"    → req.body.title
     name="explain"  → req.body.explain   (CKEditor bu textarea'yı editöre çevirir)
     name="isActive" → req.body.isActive  (işaretlenmezse hiç gönderilmez → false)
   action yazılmadığı için form bulunduğu adrese (/admin/add/anc) POST eder.
   message: post_addAnc hata yakalarsa gönderir. values: hata olunca girilen bilgiler kaybolmasın diye
-  eski değerler geri gönderilir ve input'ların value'suna yazılır (hocanın sunumu: Validation).
+  eski değerler geri gönderilir ve input'ların value'suna yazılır.
 %>
 <%- include("../partials/admin-top") %>
 <div class="vg-card p-4" style="max-width: 900px">

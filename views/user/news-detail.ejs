@@ -14,7 +14,7 @@
       <time class="vg-meta"><%= anc.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) %></time>
       <article class="vg-article"><%- anc.exp %></article>
     </div>
-    <%# Diğer haberler (hocanın view-anc.ejs'inde include ettiği aouncment.ejs listesi gibi):
+    <%# Diğer haberler:
         controller "data" ile bütün aktif haberleri gönderir; her biri /haber/<slug> linki olur.
         Şu an okunan haber (element.id == anc.id) vurgulanır. %>
     <aside class="col-lg-4">

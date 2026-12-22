@@ -1,9 +1,9 @@
 <%#
-  views/user/sitemap.ejs → /site-haritasi (Site Map kriteri)
+  views/user/sitemap.ejs → /site-haritasi
   controller/user.js → sitemap "tree" gönderir: menüler + altlarına haberler ve vapur hatları.
   Hiçbir link buraya elle yazılmadı: hepsi veritabanından geliyor (DİNAMİK).
   İç içe <ul> listeleri CSS ile ağaç görünümüne çevriliyor (public/css/style.css → .vg-tree).
-  Alttaki "XML site haritası" bölümü: hocanın istediği gibi /sitemap.xml HAM XML olarak gösterilmez.
+  Alttaki "XML site haritası" bölümü: /sitemap.xml HAM XML olarak gösterilmez.
   Sayfanın sonundaki script dosyayı fetch ile alır, DOMParser ile ayrıştırır (parse eder) ve her <loc>'u tabloya satır yapar.
 %>
 <%- include("../partials/head") %>

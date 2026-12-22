@@ -1,7 +1,7 @@
 <%#
   views/user/index.ejs → Ana sayfa. controller/user.js → homePage gönderir: photos, news, lines
   1) Slider: Bootstrap "carousel" (hazır frontend bileşeni). data-bs-ride="carousel" → kendiliğinden geçer.
-     SAVUNMA - "Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"
+     "Backend'den slider'a veriyi nerede gönderiyorsun, nerede alıyorsun?"
        GÖNDERİM: controller/user.js → homePage
                  Photo.findAll({ where: { isapproved: true }, include: Line, limit: 5 })  → son 5 onaylı foto
                  res.render("user/index", { photos, ... })                              → "photos" olarak view'a

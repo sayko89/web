@@ -7,7 +7,7 @@
 // Menü ve kullanıcı yönetimi gibi sadece Admin'in yapabileceği işlerde
 // ayrıca middleware/isAdmin.js kullanılır (routes/admin.js).
 //
-// SAVUNMA: "Rolleri nasıl ayırıyorsun?"
+// Roller nasıl ayrılıyor:
 //   routes/admin.js → router.use(isAuth, isPanel)    : panele Admin + Editör girer
 //   routes/admin.js → router.get("/list/users", isAdmin, ...) : kullanıcılara sadece Admin girer
 //   Rol bilgisi girişte req.session.role'e yazılır (controller/auth.js → postLogin).

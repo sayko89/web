@@ -1,7 +1,7 @@
 <%#
   views/admin/add-user.ejs → /admin/add/user. controller/admin.js → get_addUser "category" (roller) gönderir.
   <select name="category"> → req.body.category → users.usercategoryId olarak kaydedilir.
-  values: hata olursa controller girilen bilgileri geri gönderir → form boş gelmez (hocanın sunumundaki ödev).
+  values: hata olursa controller girilen bilgileri geri gönderir → form boş gelmez.
 %>
 <%- include("../partials/admin-top") %>
 <div class="vg-card p-4" style="max-width: 640px">
@@ -24,7 +24,7 @@
     <a href="/admin/list/users" class="btn btn-link mt-3">Vazgeç</a>
   </form>
 </div>
-<%# jQuery Validate (hocanın add-user.ejs'indeki gibi): form name="userform".
+<%# jQuery Validate: form name="userform".
     Kurallar sağlanmazsa form sunucuya hiç gönderilmez, alanın altında mesaj çıkar.
     Sunucu tarafında da kontrol var (controller) → tarayıcıdaki kontrol atlansa bile yanlış veri kaydedilmez. %>
 <script>

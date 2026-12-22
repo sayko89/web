@@ -22,7 +22,7 @@ const hataMesaji = require("../helpers/hataMesaji");
 // ================= VAPUR HATLARI =================
 
 // GET /admin/list/line → hatları ve her hattın fotoğraf sayısını göster (ekleme formu aynı sayfada)
-// ┌ SAVUNMA: listLine
+// ┌ listLine
 // │ Route     : GET /admin/list/line   (routes/admin.js)
 // │ Sonuç     : render → views/admin/list-line.ejs
 // └ CSRF token: ekle ve sil formlarında gizli _csrf
@@ -37,7 +37,7 @@ exports.listLine = async (req, res, next) => {
 };
 
 // POST /admin/add/line
-// ┌ SAVUNMA: post_addLine
+// ┌ post_addLine
 // │ Route     : POST /admin/add/line   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/line
 // └ CSRF token: list-line.ejs'teki ekle formunun _csrf'si
@@ -49,14 +49,14 @@ exports.post_addLine = async (req, res, next) => {
     await Line.create({ name: req.body.name, url: url }); // modeldeki validate burada da çalışır
     res.redirect("/admin/list/line");
   } catch (err) {
-    // Form liste sayfasında olduğu için mesaj session ile taşınıp listeye dönülür (hocanın sunumu)
+    // Form liste sayfasında olduğu için mesaj session ile taşınıp listeye dönülür
     req.session.message = { text: hataMesaji(err), class: "danger" };
     res.redirect("/admin/list/line");
   }
 };
 
 // POST /admin/delete/line → hatta fotoğraf varsa silinmez (RESTRICT ilişkisi)
-// ┌ SAVUNMA: post_deleteLine
+// ┌ post_deleteLine
 // │ Route     : POST /admin/delete/line   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/line
 // └ CSRF token: list-line.ejs'teki sil formunun _csrf'si
@@ -64,7 +64,7 @@ exports.post_deleteLine = async (req, res, next) => {
   try {
     const line = await Line.findByPk(req.body.id);
     if (line) {
-      // LAZY LOADING (hocanın sunumu: getBlogs / countBlogs): Line.hasMany(Photo) ilişkisi sayesinde
+      // LAZY LOADING: Line.hasMany(Photo) ilişkisi sayesinde
       // line nesnesine countPhotos() ve getPhotos() metotları otomatik eklenir. Sorgu ancak ihtiyaç olunca çalışır.
       const photoCount = await line.countPhotos();
       if (photoCount > 0) {
@@ -76,7 +76,7 @@ exports.post_deleteLine = async (req, res, next) => {
     res.redirect("/admin/list/line");
   } catch (err) {
     // onDelete: "RESTRICT" → bağlı kayıt varsa veritabanı silmeye izin vermez.
-    // Hatanın adı (err.name) SequelizeForeignKeyConstraintError olur; catch'te ele alıp mesajla listeye dönüyoruz (hocanın sunumu).
+    // Hatanın adı (err.name) SequelizeForeignKeyConstraintError olur; catch'te ele alıp mesajla listeye dönüyoruz.
     if (err.name == "SequelizeForeignKeyConstraintError") {
       req.session.message = { text: "Bu hatta fotoğraf olduğu için silinemez. Önce fotoğrafları silin.", class: "warning" };
       return res.redirect("/admin/list/line");
@@ -88,7 +88,7 @@ exports.post_deleteLine = async (req, res, next) => {
 // ================= FOTOĞRAFLAR =================
 
 // GET /admin/list/photo → tüm fotoğraflar (onay bekleyenler en üstte)
-// ┌ SAVUNMA: listPhoto
+// ┌ listPhoto
 // │ Route     : GET /admin/list/photo   (routes/admin.js)
 // │ Sonuç     : render → views/admin/list-photo.ejs
 // └ CSRF token: onayla ve sil formlarında gizli _csrf
@@ -103,7 +103,7 @@ exports.listPhoto = async (req, res, next) => {
 };
 
 // GET /admin/add/photo → form; hat seçimi için hatları gönder
-// ┌ SAVUNMA: get_addPhoto
+// ┌ get_addPhoto
 // │ Route     : GET /admin/add/photo   (routes/admin.js)
 // │ Sonuç     : render → views/admin/add-photo.ejs
 // └ CSRF token: dosya formu: token ADRESTE → action="/admin/add/photo?_csrf=<%= csrfToken %>"
@@ -116,13 +116,13 @@ exports.get_addPhoto = async (req, res, next) => {
 };
 
 // POST /admin/add/photo → multer dosyayı kaydetti, biz veritabanına adını ve yolunu yazıyoruz
-// ┌ SAVUNMA: post_addPhoto
+// ┌ post_addPhoto
 // │ Route     : POST /admin/add/photo  (önce upload.single("image"))   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/photo
 // └ CSRF token: csurf req.query._csrf'yi kontrol eder (multipart olduğu için)
 exports.post_addPhoto = async (req, res, next) => {
   try {
-    // Doğrulama (hocanın sunumu: throw → catch → formu mesajla tekrar aç)
+    // Doğrulama
     if (req.fileValidationError) throw new Error(req.fileValidationError); // upload.js resim olmayan dosyayı reddetti
     if (!req.file) throw new Error("Lütfen bir resim seçin.");
     if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
@@ -147,7 +147,7 @@ exports.post_addPhoto = async (req, res, next) => {
 };
 
 // POST /admin/approve/photo → gözlemcinin yüklediği fotoğrafı onayla
-// ┌ SAVUNMA: post_approvePhoto
+// ┌ post_approvePhoto
 // │ Route     : POST /admin/approve/photo   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/photo
 // └ CSRF token: list-photo.ejs'teki onayla formunun _csrf'si
@@ -160,7 +160,7 @@ exports.post_approvePhoto = async (req, res, next) => {
 };
 
 // POST /admin/delete/photo → hem veritabanı kaydını hem de diskteki dosyayı sil
-// ┌ SAVUNMA: post_deletePhoto
+// ┌ post_deletePhoto
 // │ Route     : POST /admin/delete/photo   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/photo
 // └ CSRF token: list-photo.ejs'teki sil formunun _csrf'si

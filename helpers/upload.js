@@ -6,7 +6,7 @@
 //     <input type="file" name="image">
 // şeklinde olmalıdır. "multipart/form-data" formatını multer paketi okur.
 //
-// Hocanın şartı: resim sunucudaki bir KLASÖRE kaydedilecek, veritabanına sadece
+// Kural: resim sunucudaki bir KLASÖRE kaydedilecek, veritabanına sadece
 // adı ve yolu yazılacak. Bu dosya klasörü ve dosya adını belirler:
 //   klasör → public/images/fotogaleri/
 //   ad     → <zaman damgası>-<orijinal ad>   (aynı adlı iki dosya birbirini ezmesin diye)

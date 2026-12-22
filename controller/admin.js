@@ -1,6 +1,5 @@
 // ============================================================
 // controller/admin.js  →  ADMIN PANELİ: ANA SAYFA, HABERLER, KULLANICILAR
-// (hocanın controller/admin.js dosyasıyla aynı fonksiyon isimleri)
 // ------------------------------------------------------------
 // Bağlantı: routes/admin.js → bu fonksiyonlar → views/admin/*.ejs
 // Tüm admin route'ları önce isAuth + isAdmin'den geçer (routes/admin.js).
@@ -26,7 +25,7 @@ const { uniqueSlug } = require("../helpers/slugfield");
 
 const hataMesaji = require("../helpers/hataMesaji"); // hata nesnesinden kullanıcı mesajı çıkarır
 
-// KULLANICIYA GÖRE YETKİLENDİRME (hocanın sunumu: Admin tüm blogları, moderatör sadece kendi bloglarını görür)
+// KULLANICIYA GÖRE YETKİLENDİRME
 // Admin her habere dokunabilir; Editör sadece kendi yazdığı habere.
 // Kullananlar: get_editAnc, post_editAnc, get_deleteAnc, post_deleteAnc
 function haberYetkisiVar(req, anc) {
@@ -34,7 +33,7 @@ function haberYetkisiVar(req, anc) {
 }
 
 // ---------------- ANA SAYFA (istatistikler) ----------------
-// ┌ SAVUNMA: homePage
+// ┌ homePage
 // │ Route     : GET /admin   (routes/admin.js)
 // │ Sonuç     : render → views/admin/index.ejs
 // └ CSRF token: form yok, token gerekmez
@@ -54,7 +53,7 @@ exports.homePage = async (req, res, next) => {
 // ================= HABERLER (Duyuru-Haber modülü) =================
 
 // GET /admin/list/anc → tüm haberleri yazarıyla birlikte listele
-// ┌ SAVUNMA: listAnc
+// ┌ listAnc
 // │ Route     : GET /admin/list/anc   (routes/admin.js)
 // │ Sonuç     : render → views/admin/list-anc.ejs
 // └ CSRF token: her satırdaki SİL formunda gizli _csrf input'u var
@@ -74,7 +73,7 @@ exports.listAnc = async (req, res, next) => {
 };
 
 // GET /admin/add/anc → boş form
-// ┌ SAVUNMA: get_addAnc
+// ┌ get_addAnc
 // │ Route     : GET /admin/add/anc   (routes/admin.js)
 // │ Sonuç     : render → views/admin/add-anc.ejs
 // └ CSRF token: formdaki <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -84,13 +83,13 @@ exports.get_addAnc = (req, res) => {
 };
 
 // POST /admin/add/anc → formdan geleni kaydet
-// ┌ SAVUNMA: post_addAnc
+// ┌ post_addAnc
 // │ Route     : POST /admin/add/anc   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/anc
 // └ CSRF token: csurf (index.js) req.body._csrf'yi kontrol eder, geçerse bu fonksiyon çalışır
 exports.post_addAnc = async (req, res, next) => {
   try {
-    // 1) Elle (manual) doğrulama: kural bozulursa throw → catch bloğu (hocanın sunumu: Java Script Errors and Validations)
+    // 1) Elle (manual) doğrulama: kural bozulursa throw → catch bloğu
     if (!req.body.title || req.body.title.trim() == "") throw new Error("Başlık boş olamaz.");
 
     // 2) Aynı başlıkla haber varsa slug'ın sonuna -2, -3 eklenir
@@ -117,7 +116,7 @@ exports.post_addAnc = async (req, res, next) => {
 };
 
 // GET /admin/edit/anc/:id → formu eski verilerle doldur
-// ┌ SAVUNMA: get_editAnc
+// ┌ get_editAnc
 // │ Route     : GET /admin/edit/anc/:id   (routes/admin.js)
 // │ Sonuç     : render → views/admin/edit-anc.ejs
 // └ CSRF token: formdaki gizli _csrf input'u
@@ -129,20 +128,20 @@ exports.get_editAnc = async (req, res, next) => {
       req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
       return res.redirect("/admin/list/anc");
     }
-    // Yazan kişi açılır listesi için bütün kullanıcılar (hocanın get_editAnc'i gibi)
+    // Yazan kişi açılır listesi için bütün kullanıcılar
     const users = await Users.findAll({ raw: true });
     res.render("admin/edit-anc", { title: "Haber Düzelt", contentTitle: "Haber Düzelt", data: data, users: users });
   } catch (err) { next(err); }
 };
 
 // POST /admin/edit/anc/:id → güncelle
-// ┌ SAVUNMA: post_editAnc
+// ┌ post_editAnc
 // │ Route     : POST /admin/edit/anc/:id   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/anc
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editAnc = async (req, res, next) => {
   try {
-    const anc = await Anc.findByPk(req.body.noticeid); // formdaki gizli noticeid (hocanın post_editAnc'i gibi)
+    const anc = await Anc.findByPk(req.body.noticeid); // formdaki gizli noticeid
     if (!anc) return next(); // kayıt yok → 404 middleware'i
     if (!haberYetkisiVar(req, anc)) {
       req.session.message = { text: "Sadece kendi yazdığın haberleri düzenleyip silebilirsin.", class: "warning" };
@@ -172,11 +171,11 @@ exports.post_editAnc = async (req, res, next) => {
 
 // POST /admin/delete/anc → listedeki sil formundan gizli input ile id gelir
 // (Silme işlemini GET değil POST ile yapıyoruz: hem daha güvenli hem CSRF korumalı.)
-// Silme işlemini iki şekilde yaptık (hocanın projesindeki gibi):
+// Silme işlemini iki şekilde yaptık:
 //   1) Linkli Evet → GET /admin/delete/anc/:id  → get_deleteAnc  (id adresten gelir: req.params.id)
 //   2) Post Evet   → POST /admin/delete/anc     → post_deleteAnc (id formdaki gizli input'tan gelir: req.body.ancid)
 // İkincisi daha güvenlidir: GET isteğine CSRF token'ı eklenmez, POST'ta csurf token'ı kontrol eder.
-// ┌ SAVUNMA: get_deleteAnc
+// ┌ get_deleteAnc
 // │ Route     : GET /admin/delete/anc/:id   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/anc
 // └ CSRF token: yok (GET isteği) → bu yüzden POST yöntemi daha güvenli
@@ -192,7 +191,7 @@ exports.get_deleteAnc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// ┌ SAVUNMA: post_deleteAnc
+// ┌ post_deleteAnc
 // │ Route     : POST /admin/delete/anc   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/anc
 // └ CSRF token: list-anc.ejs'teki sil formunun _csrf'si
@@ -212,7 +211,7 @@ exports.post_deleteAnc = async (req, res, next) => {
 // ================= KULLANICILAR (yetkilendirme) =================
 
 // GET /admin/list/users → kullanıcıları rolleriyle listele
-// ┌ SAVUNMA: listUser
+// ┌ listUser
 // │ Route     : GET /admin/list/users   (routes/admin.js)
 // │ Sonuç     : render → views/admin/list-user.ejs
 // └ CSRF token: sil formlarında gizli _csrf
@@ -221,7 +220,7 @@ exports.listUser = async (req, res, next) => {
     const message = req.session.message; // silme hatası gibi mesajlar (bir kere gösterilip silinir)
     delete req.session.message;
     const data = await Users.findAll({
-      // password da geliyor: listede bcrypt hash'i görünür (hocanın list-user'ı gibi) → şifrenin açık değil, hash'li saklandığı görülür
+      // password da geliyor: listede bcrypt hash'i görünür → şifrenin açık değil, hash'li saklandığı görülür
       include: { model: userCategory, attributes: ["categoryname"] }
     });
     res.render("admin/list-user", { title: "Kullanıcılar", contentTitle: "Kullanıcılar", data, message });
@@ -229,7 +228,7 @@ exports.listUser = async (req, res, next) => {
 };
 
 // GET /admin/add/user → form; rol seçimi için rolleri de gönder
-// ┌ SAVUNMA: get_addUser
+// ┌ get_addUser
 // │ Route     : GET /admin/add/user   (routes/admin.js)
 // │ Sonuç     : render → views/admin/add-user.ejs
 // └ CSRF token: formdaki gizli _csrf
@@ -243,13 +242,13 @@ exports.get_addUser = async (req, res, next) => {
 };
 
 // POST /admin/add/user → aynı e-posta yoksa şifreyi hash'leyip kaydet
-// ┌ SAVUNMA: post_addUser
+// ┌ post_addUser
 // │ Route     : POST /admin/add/user   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_addUser = async (req, res, next) => {
   try {
-    // Elle doğrulama: kural bozulursa throw → catch (hocanın sunumu: Java Script Errors and Validations)
+    // Elle doğrulama: kural bozulursa throw → catch
     const exists = await Users.findAll({ where: { email: req.body.email }, raw: true }); // dizi döner
     if (exists.length > 0) throw new Error("Bu e-posta ile kayıtlı bir kullanıcı zaten var.");
     if (!req.body.password || req.body.password.length < 6) throw new Error("Şifre en az 6 karakter olmalı.");
@@ -264,7 +263,7 @@ exports.post_addUser = async (req, res, next) => {
     });
     res.redirect("/admin/list/users");
   } catch (err) {
-    // Hata olursa form mesajla ve GİRİLEN BİLGİLERLE tekrar açılır (hocanın sunumundaki ödev: form boş gelmesin).
+    // Hata olursa form mesajla ve GİRİLEN BİLGİLERLE tekrar açılır.
     // Şifre güvenlik için geri gönderilmez.
     const category = await userCategory.findAll({ raw: true });
     res.render("admin/add-user", {
@@ -275,8 +274,8 @@ exports.post_addUser = async (req, res, next) => {
   }
 };
 
-// GET /admin/edit/user/:id → kullanıcı düzenleme formu (hocanın projesinde "Siz yazın" diye bırakılan kısım)
-// ┌ SAVUNMA: get_editUser
+// GET /admin/edit/user/:id → kullanıcı düzenleme formu
+// ┌ get_editUser
 // │ Route     : GET /admin/edit/user/:id   [isAdmin]   (routes/admin.js)
 // │ Sonuç     : render → views/admin/edit-user.ejs
 // └ CSRF token: formdaki gizli _csrf input'u
@@ -292,7 +291,7 @@ exports.get_editUser = async (req, res, next) => {
 };
 
 // POST /admin/edit/user/:id → bilgileri ve rolü güncelle; şifre alanı doluysa şifreyi de değiştir
-// ┌ SAVUNMA: post_editUser
+// ┌ post_editUser
 // │ Route     : POST /admin/edit/user/:id   [isAdmin]   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
@@ -328,8 +327,8 @@ exports.post_editUser = async (req, res, next) => {
 };
 
 // POST /admin/delete/user → kullanıcı sil (kendini silemez)
-// Hocanın "Siz yazın" dediği kısım: kullanıcıyı da iki yolla siliyoruz (Linkli Evet / Post Evet).
-// ┌ SAVUNMA: get_deleteUser
+// Kullanıcıyı da haber gibi iki yolla siliyoruz (Linkli Evet / Post Evet).
+// ┌ get_deleteUser
 // │ Route     : GET /admin/delete/user/:id   (routes/admin.js)  [isAdmin]
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: yok (GET isteği) → bu yüzden POST yöntemi daha güvenli
@@ -341,7 +340,7 @@ exports.get_deleteUser = async (req, res, next) => {
     res.redirect("/admin/list/users");
   } catch (err) {
     // onDelete: "RESTRICT" → kullanıcının haberi/fotoğrafı varsa veritabanı silmez (err.name = SequelizeForeignKeyConstraintError).
-    // Hata catch'te ele alınıp mesajla listeye dönülür (hocanın sunumu: İlişkisel Tablo Verilerini Silme).
+    // Hata catch'te ele alınıp mesajla listeye dönülür.
     if (err.name == "SequelizeForeignKeyConstraintError") {
       req.session.message = { text: "Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.", class: "warning" };
       return res.redirect("/admin/list/users");
@@ -350,7 +349,7 @@ exports.get_deleteUser = async (req, res, next) => {
   }
 };
 
-// ┌ SAVUNMA: post_deleteUser
+// ┌ post_deleteUser
 // │ Route     : POST /admin/delete/user   (routes/admin.js)
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: list-user.ejs'teki sil formunun _csrf'si
@@ -363,7 +362,7 @@ exports.post_deleteUser = async (req, res, next) => {
     res.redirect("/admin/list/users");
   } catch (err) {
     // onDelete: "RESTRICT" → kullanıcının haberi/fotoğrafı varsa veritabanı silmez (err.name = SequelizeForeignKeyConstraintError).
-    // Hata catch'te ele alınıp mesajla listeye dönülür (hocanın sunumu: İlişkisel Tablo Verilerini Silme).
+    // Hata catch'te ele alınıp mesajla listeye dönülür.
     if (err.name == "SequelizeForeignKeyConstraintError") {
       req.session.message = { text: "Bu kullanıcıya bağlı haber veya fotoğraf olduğu için silinemez.", class: "warning" };
       return res.redirect("/admin/list/users");

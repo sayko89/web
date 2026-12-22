@@ -1,5 +1,5 @@
 // ============================================================
-// middleware/csrf.js  →  CSRF TOKEN'INI SAYFALARA GÖNDERİR (hocanın csrf.js dosyası)
+// middleware/csrf.js  →  CSRF TOKEN'INI SAYFALARA GÖNDERİR
 // ------------------------------------------------------------
 // CSRF (Cross-Site Request Forgery) nedir?
 //   Admin giriş yapmışken kötü niyetli başka bir siteye girer. O site, admin'in
@@ -13,11 +13,11 @@
 //
 // Bu middleware token'ı res.locals'a koyar → EJS sayfası "csrfToken" değişkenini görür.
 // Böylece her controller'da render'a ayrıca göndermemize gerek kalmaz.
-// HOCANIN YÖNTEMİ: bu middleware bütün istekler için çalıştırılmaz; routes dosyalarında
+// Bu middleware bütün istekler için çalıştırılmaz; routes dosyalarında
 // SADECE FORM BULUNAN GET isteklerine eklenir. Ör: router.get("/add/anc", csrf, adminController.get_addAnc)
 // csurf() ise index.js'te session'dan sonra app.use ile bağlı → POST'larda token'ı o kontrol eder.
 //
-// SAVUNMA - TOKEN'IN YOLCULUĞU (ör. haber ekleme):
+// TOKEN'IN YOLCULUĞU (ör. haber ekleme):
 //   1) ÜRETİLİR   : GET /admin/add/anc → index.js'teki csurf() → bu dosyada req.csrfToken()
 //                   (gizli anahtar oturumda saklanır: req.session.csrfSecret)
 //   2) GÖNDERİLİR : res.locals.csrfToken → views/admin/add-anc.ejs içindeki

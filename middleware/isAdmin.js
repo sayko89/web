@@ -9,7 +9,7 @@
 // routes/admin.js'in en başında: router.use(isAuth, isAdmin)
 // ============================================================
 
-// SAVUNMA: "Hangi satırda yetkilendirme yapıyorsun?" → aşağıdaki if satırında.
+// Yetkilendirme aşağıdaki if satırında yapılır.
 //   routes/admin.js'te kullanıcı ve menü adreslerinde kullanılır: router.get("/list/users", isAdmin, ...)
 //   Panelin geneline giriş kontrolü ise middleware/isPanel.js'te (Admin + Editör).
 //   Kullanıcı tarafındaki karşılığı: middleware/isObserver.js, menülerdeki karşılığı: views/partials/navbar.ejs

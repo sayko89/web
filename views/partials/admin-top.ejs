@@ -2,7 +2,6 @@
   views/partials/admin-top.ejs → Admin sayfalarının üst kısmı: <head> + sol menü (sidebar) + üst çubuk.
   Her admin sayfası  include("../partials/admin-top")  ile başlar
   ve  include("../partials/admin-bottom")  ile biter.
-  (Hocanın projesindeki partials/head, sidebar, right-top-menu dosyalarının birleşimi.)
 %>
 <!DOCTYPE html>
 <html lang="tr">
@@ -14,9 +13,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/static/css/style.css">
-  <%# jQuery: silme onay penceresine (modal) id/başlık yazan kod ve form doğrulama bunu kullanır (hocanın head.ejs'indeki gibi) %>
+  <%# jQuery: silme onay penceresine (modal) id/başlık yazan kod ve form doğrulama bunu kullanır %>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-  <%# jQuery Validate: formu sunucuya göndermeden önce tarayıcıda kontrol eder (hocanın script.ejs'indeki gibi) %>
+  <%# jQuery Validate: formu sunucuya göndermeden önce tarayıcıda kontrol eder %>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.js"></script>
 </head>
 <body class="vg-admin">

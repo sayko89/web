@@ -1,7 +1,7 @@
 <%#
   views/admin/edit-anc.ejs → /admin/edit/anc/:id. controller/admin.js → get_editAnc "data" (eski haber) gönderir.
   Form, add-anc ile aynı; sadece value'lar eski veriyle dolu.
-  Gizli noticeid alanı: düzenlenen haberin id'sini formla taşır → req.body.noticeid (hocanın edit-anc.ejs'i gibi).
+  Gizli noticeid alanı: düzenlenen haberin id'sini formla taşır → req.body.noticeid.
   Yazan kişi: controller "users" listesini gönderir. Her kullanıcı bir <option> olur;
   haberin userId'si hangi kullanıcıya eşitse o "selected" gelir → açılır listede şu anki yazan seçili görünür.
   Değiştirilirse req.body.user → post_editAnc → anc.userId.
@@ -16,7 +16,7 @@
       <label class="form-label" for="title">Başlık</label>
       <input class="form-control" id="title" name="title" value="<%= data.title %>" required>
     </div>
-    <%# url (slug) düzeltilebilir (hocanın sunumu: aynı başlıkta iki haber olursa url aynı olur, kullanıcıya düzeltme hakkı verilmeli).
+    <%# url (slug) düzeltilebilir.
         Boş bırakılırsa başlıktan yeniden üretilir. %>
     <div class="mb-3">
       <label class="form-label" for="url">Adres (slug)</label>

@@ -3,8 +3,7 @@
 Marmara Denizi'ndeki müsilaj ve kirliliği, vapurlardan çekilen fotoğraflarla takip eden bir gözlem portalı.
 **YZM309 Web Programlama** dersi final projesi — Safiye Özkan.
 
-Node.js + Express + EJS + MySQL (Sequelize). Klasör yapısı ve dosya isimleri, hocanın
-`5ApponSequelizeSlugversion` projesiyle aynı tutuldu.
+Node.js + Express + EJS + MySQL (Sequelize), MVC yapısında (models / views / controller / routes / middleware / helpers).
 
 ---
 
@@ -111,9 +110,9 @@ Tarayıcı ──► index.js
            next(err) çağrılırsa   → hata middleware'i (4 parametreli)
 ```
 
-## Kriterler → dosyalar
+## Özellikler → dosyalar
 
-| Kriter | Nerede? |
+| Özellik | Nerede? |
 |---|---|
 | **Site Map** (dinamik) | `models/menu.js`, `helpers/menuTree.js`, `controller/user.js` → `sitemap`, `sitemapXml`, `views/user/sitemap.ejs`. Admin → Menüler'den eklenen her menü, her haber ve her hat haritaya kendiliğinden eklenir. `/site-haritasi` + `/sitemap.xml` |
 | **Ziyaretçi Sayacı** | `models/visitor.js`, `middleware/visitor.js` — veritabanında, IP kontrollü (3 saat) |
@@ -121,15 +120,14 @@ Tarayıcı ──► index.js
 | **Duyuru-Haber** | `models/anc.js`, `controller/admin.js` (ekle/düzelt/sil), `/haberler`, `/haber/:slug` |
 | **Resim Galerisi** | `helpers/upload.js` (multer), `models/photo.js`, `controller/gallery.js`, `views/user/gallery.ejs` (lightbox + hat filtresi), ana sayfada slider |
 | **Şifreleme** | `bcryptjs` (bcrypt ile aynı kullanım, Windows'ta kurulum sorunu çıkarmaz) |
-| **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isAdmin)`), 4 kullanıcı türü: Admin (her şey), Editör (admin panelinde sadece haber ve fotoğraf), Gözlemci (giriş yapınca "Gözlem yükle", "Gözlemlerim" ve "Profilim" açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
+| **Admin Panel + Yetki** | `/admin` (`routes/admin.js` → `router.use(isAuth, isPanel)`, kullanıcı ve menü sayfalarında ayrıca `isAdmin`), 4 kullanıcı türü: Admin (her şey), Editör (admin panelinde sadece haber ve fotoğraf), Gözlemci (giriş yapınca "Gözlem yükle", "Gözlemlerim" ve "Profilim" açılır), Ziyaretçi. Admin kullanıcı ekleyip rol atayabilir |
 | **CSRF** | `csurf` (index.js) + `middleware/csrf.js`; tüm POST formlarında `_csrf` (dosya yükleme formlarında adreste) |
 | **Slugify** | `helpers/slugfield.js`; kullanıcı tarafı linkleri: `/haber/:slug`, `/galeri/:slug`, `/sayfa/:slug` |
 
-## Savunma
+## Kodda yol bulma
 
-Hocanın soru tipleri ("şu sayfanın route'unu aç, token nerede, nerede render ediliyor, controller nerede?") için
-hazır cevaplar: **[SAVUNMA.md](SAVUNMA.md)**. Ayrıca her controller fonksiyonunun üstünde route / render / CSRF
-bilgisini veren bir **SAVUNMA** kutusu, her route dosyasının başında da **ADRES HARİTASI** var.
+Her route dosyasının başında **ADRES HARİTASI** (adres → controller fonksiyonu) var. Her controller fonksiyonunun
+üstündeki kutuda da route, render edilen view ve CSRF token'ının nereden geldiği yazıyor.
 
 ## Sık karşılaşılan sorunlar
 

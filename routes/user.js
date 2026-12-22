@@ -1,14 +1,13 @@
 // ============================================================
-// routes/user.js  →  KULLANICI TARAFI ADRESLERİ (hocanın routes/user.js dosyası)
+// routes/user.js  →  KULLANICI TARAFI ADRESLERİ
 // ------------------------------------------------------------
-// index.js'te app.use("/", userRouter) ile bağlandı (hoca "/user" kullanıyordu;
-// ziyaretçi sitesi ana adreste açılsın diye "/" yaptık).
+// index.js'te app.use("/", userRouter) ile bağlandı (ziyaretçi sitesi ana adreste açılsın diye "/").
 //
-// Slug kullanan adresler (Slugify kriteri):
+// Slug kullanan adresler:
 //   /haber/:slug  → req.params.slug = "kadikoy-hattinda-musilaj-yogunlugu-artti"
 // ============================================================
 
-// SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
+// ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
 //   GET  /                          → userController.homePage
 //   GET  /haberler                  → userController.newsList
 //   GET  /haber/:slug               → userController.newsDetail
@@ -22,7 +21,7 @@
 //   GET  /gozlemlerim               → userController.myPhotos   [isAuth, isObserver]
 //   GET  /profilim                  → userController.profile   [isAuth, isObserver]
 //   POST /profilim/sifre            → userController.post_changePassword   [isAuth, isObserver]
-// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
+// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki açıklama kutusu.
 // ============================================================
 
 const express = require("express");
@@ -32,7 +31,7 @@ const userController = require("../controller/user");
 const isAuth = require("../middleware/isAuth");
 const isObserver = require("../middleware/isObserver");
 const upload = require("../helpers/upload");
-const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalarına eklenir (hocanın yöntemi)
+const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalarına eklenir
 
 // ---------- Herkese açık sayfalar (Ziyaretçi) ----------
 router.get("/", userController.homePage);

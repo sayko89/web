@@ -1,5 +1,5 @@
 // ============================================================
-// middleware/config_Session.js  →  OTURUM (SESSION) AYARI (hocanın dosyasının aynısı)
+// middleware/config_Session.js  →  OTURUM (SESSION) AYARI
 // ------------------------------------------------------------
 // HTTP "hafızasız"dır: her istek birbirinden bağımsızdır, sunucu kimin giriş
 // yaptığını kendiliğinden hatırlamaz. Session bu sorunu çözer:

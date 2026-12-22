@@ -1,5 +1,5 @@
 // ============================================================
-// routes/admin.js  →  ADMIN PANELİ ADRESLERİ (hocanın routes/admin.js dosyası)
+// routes/admin.js  →  ADMIN PANELİ ADRESLERİ
 // ------------------------------------------------------------
 // index.js'te app.use("/admin", adminRouter) ile bağlandı.
 // Yani buradaki "/list/anc" tarayıcıda "/admin/list/anc" olur.
@@ -8,13 +8,13 @@
 //   1) isAuth : giriş yapılmamışsa → /auth/login
 //   2) isPanel: rolü Admin veya Editör değilse → 403 "Yetkisiz Erişim"
 // Kullanıcı ve menü adreslerinde ayrıca isAdmin var: oralara sadece Admin girer (Editör giremez).
-// (Hoca isAuth'u her satıra tek tek yazıyordu; router.use ile hiçbirini unutmayız.)
+// router.use ile isAuth her satıra tek tek yazılmaz, hiçbir adreste unutulmaz.
 //
 // Kalıp: router.METOD("adres", [ara middleware], controller.fonksiyon)
 //   GET  → sayfayı göster      POST → formdan gelen veriyi işle
 // ============================================================
 
-// SAVUNMA - ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
+// ADRES HARİTASI (tarayıcıdaki tam adres → çalışan controller fonksiyonu)
 // Hepsinden önce: isAuth + isPanel (aşağıdaki router.use satırı). [isAdmin] yazanlar sadece Admin içindir.
 //   GET  /admin                     → adminController.homePage
 //   GET  /admin/list/anc            → adminController.listAnc
@@ -45,7 +45,7 @@
 //   POST /admin/add/photo           → galleryController.post_addPhoto   [upload.single("image")]
 //   POST /admin/approve/photo       → galleryController.post_approvePhoto
 //   POST /admin/delete/photo        → galleryController.post_deletePhoto
-// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki SAVUNMA kutusu.
+// Render edilen sayfa ve CSRF bilgisi: controller'da fonksiyonun üstündeki açıklama kutusu.
 // ============================================================
 
 const express = require("express");
@@ -58,12 +58,12 @@ const isAuth = require("../middleware/isAuth");
 const isPanel = require("../middleware/isPanel");
 const isAdmin = require("../middleware/isAdmin");
 const upload = require("../helpers/upload");
-const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalarına eklenir (hocanın yöntemi)
+const csrf = require("../middleware/csrf"); // sadece form içeren GET sayfalarına eklenir
 
 router.use(isAuth, isPanel);
 
 // ---------- Panel ana sayfası ----------
-router.get("/", csrf, adminController.homePage); // hocanın projesinde de admin ana sayfasına csrf ekli
+router.get("/", csrf, adminController.homePage); // panel ana sayfası (csrf: sayfaya csrfToken gönderir)
 
 // ---------- Haberler (Duyuru-Haber modülü) ----------
 router.get("/list/anc", csrf, adminController.listAnc);

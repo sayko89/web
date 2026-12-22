@@ -1,5 +1,5 @@
 // ============================================================
-// middleware/isAuth.js  →  "GİRİŞ YAPMIŞ MI?" KONTROLÜ (hocanın isAuth.js dosyası)
+// middleware/isAuth.js  →  "GİRİŞ YAPMIŞ MI?" KONTROLÜ
 // ------------------------------------------------------------
 // Giriş yapılınca controller/auth.js → postLogin içinde req.session.isAuth = true olur.
 // Bu middleware route'larda controller'dan ÖNCE çalışır:
@@ -10,11 +10,11 @@
 // ?url= ile taşır. Giriş yapınca kullanıcı oraya geri gönderilir.
 // ============================================================
 
-// SAVUNMA: "Giriş yapıp yapmadığını nerede kontrol ediyorsun?" → aşağıdaki if satırında.
+// Giriş kontrolü aşağıdaki if satırında yapılır.
 //   req.session.isAuth girişte controller/auth.js → postLogin içinde true yapılır.
 module.exports = (req, res, next) => {
   if (!req.session.isAuth) {
     return res.redirect("/auth/login?url=" + req.originalUrl);
   }
-  return next(); // giriş yapılmış → sıradaki middleware'e / controller'a geç (hocanın isAuth'u gibi)
+  return next(); // giriş yapılmış → sıradaki middleware'e / controller'a geç
 };

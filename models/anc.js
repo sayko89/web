@@ -1,8 +1,8 @@
 // ============================================================
-// models/anc.js  →  DUYURU / HABER TABLOSU (hocanın anc.js dosyası)
+// models/anc.js  →  DUYURU / HABER TABLOSU
 // ------------------------------------------------------------
 // Tablo adı: ancs  ("anc" = announcement = duyuru)
-// Kriter: "Duyuru-Haber Modülü" + "Slugify"
+// Özellik: "Duyuru-Haber Modülü" + "Slugify"
 //
 // Vizedeki dizi:  { noticeid, title, explain, isActive }
 // Buradaki tablo: { id, title, exp, isactive, url, userId }
@@ -14,7 +14,7 @@ const { DataTypes } = require("sequelize");
 const db = require("../data/db");
 
 const Anc = db.define("anc", {
-  // validate → Sequelize kaydı veritabanına göndermeden ÖNCE kontrol eder (hocanın sunumu: Model Validations).
+  // validate → Sequelize kaydı veritabanına göndermeden ÖNCE kontrol eder.
   // Kural bozulursa SequelizeValidationError fırlatılır, controller'daki catch bloğu yakalar.
   title: {
     type: DataTypes.STRING,

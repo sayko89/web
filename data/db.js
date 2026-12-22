@@ -1,5 +1,5 @@
 // ============================================================
-// data/db.js  →  VERİTABANI BAĞLANTISI (hocanın data/db.js dosyasıyla aynı mantık)
+// data/db.js  →  VERİTABANI BAĞLANTISI
 // ------------------------------------------------------------
 // Sequelize bir ORM'dir: SQL yazmadan, JavaScript nesneleriyle
 // veritabanı işlemi yapmamızı sağlar.
