@@ -2,7 +2,7 @@
 // controller/admin.js  →  ADMIN PANELİ: ANA SAYFA, HABERLER, KULLANICILAR
 // ------------------------------------------------------------
 // Bağlantı: routes/admin.js → bu fonksiyonlar → views/admin/*.ejs
-// Tüm admin route'ları önce isAuth + isAdmin'den geçer (routes/admin.js).
+// Tüm admin route'ları önce isAuth + isPanel'den, kullanıcı route'ları ayrıca isAdmin'den geçer (routes/admin.js).
 //
 // VİZEDEN PROJEYE KÖPRÜ (array → Sequelize):
 //   data            → await Anc.findAll()
@@ -296,7 +296,10 @@ exports.get_editUser = async (req, res, next) => {
 // │ Sonuç     : redirect → /admin/list/users
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editUser = async (req, res, next) => {
-  const user = await Users.findByPk(req.params.id);
+  let user;
+  try {
+    user = await Users.findByPk(req.params.id);
+  } catch (err) { return next(err); } // veritabanı hatası → hata middleware'i
   if (!user) return next(); // kayıt yok → 404 middleware'i
   try {
     // Aynı e-posta başka bir kullanıcıda var mı? (kendisi hariç)

@@ -37,6 +37,11 @@ exports.getLogin = (req, res) => {
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.postLogin = async (req, res, next) => {
   try {
+    // Şifre yanlış girilirse ?url= kaybolmasın: ikinci denemeden sonra da istenen sayfaya gidilsin
+    const loginAdresi = typeof req.query.url == "string"
+      ? "/auth/login?url=" + encodeURIComponent(req.query.url)
+      : "/auth/login";
+
     const email = String(req.body.email || "");       // formdaki name="email" alanı (hiç gelmezse boş yazı)
     const password = String(req.body.password || ""); // formdaki name="password" alanı
 
@@ -47,12 +52,12 @@ exports.postLogin = async (req, res, next) => {
     });
     if (user.length == 0) { // bu e-postayla kullanıcı yok
       req.session.message = { text: "Email hatalı", class: "warning" };
-      return res.redirect("login");
+      return res.redirect(loginAdresi);
     }
 
     if (!(await bcrypt.compare(password, user[0].password))) { // şifre uyuşmuyorsa
       req.session.message = { text: "Şifre hatalı", class: "warning" };
-      return res.redirect("login");
+      return res.redirect(loginAdresi);
     }
 
     // 3) BENİ HATIRLA
@@ -60,8 +65,10 @@ exports.postLogin = async (req, res, next) => {
     //    Bir sonraki girişte getLogin bu cookie'leri okur ve formu doldurur.
     //    (Checkbox işaretlenmezse formdan hiç gönderilmez → req.body.cbhatirla undefined olur.)
     if (req.body.cbhatirla == "1") {
-      res.cookie("email", req.body.email);
-      res.cookie("password", req.body.password);
+      // httpOnly → sayfadaki JavaScript cookie'yi okuyamaz; sameSite → başka siteden gelen isteklere eklenmez
+      const cookieAyar = { httpOnly: true, sameSite: "lax" };
+      res.cookie("email", email, cookieAyar);
+      res.cookie("password", password, cookieAyar);
     } else {
       // Daha önce "beni hatırla" seçilmiş ama şimdi işaret kaldırılmışsa cookie'leri sil
       if (req.cookies.email != undefined && req.cookies.password != undefined) {

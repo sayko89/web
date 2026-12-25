@@ -14,7 +14,10 @@
 //   req.session.isAuth girişte controller/auth.js → postLogin içinde true yapılır.
 module.exports = (req, res, next) => {
   if (!req.session.isAuth) {
-    return res.redirect("/auth/login?url=" + req.originalUrl);
+    // Sadece sayfa açma (GET) isteklerinde geri dönülür: POST adresleri tarayıcıda açılınca 404 verir.
+    if (req.method !== "GET") return res.redirect("/auth/login");
+    // encodeURIComponent: adresteki ? ve & işaretleri url parametresini bölmesin diye
+    return res.redirect("/auth/login?url=" + encodeURIComponent(req.originalUrl));
   }
   return next(); // giriş yapılmış → sıradaki middleware'e / controller'a geç
 };

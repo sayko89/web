@@ -92,7 +92,10 @@ exports.get_editMenu = async (req, res, next) => {
 // │ Sonuç     : redirect → /admin/list/menu
 // └ CSRF token: csurf req.body._csrf'yi kontrol eder
 exports.post_editMenu = async (req, res, next) => {
-  const menu = await Menu.findByPk(req.params.id);
+  let menu;
+  try {
+    menu = await Menu.findByPk(req.params.id);
+  } catch (err) { return next(err); } // veritabanı hatası → hata middleware'i
   if (!menu) return next(); // kayıt yok → 404 middleware'i
   try {
     if (!req.body.title || req.body.title.trim() == "") throw new Error("Menü adı boş olamaz.");

@@ -39,9 +39,9 @@
       <p>Vapur yolcularının çektiği fotoğraflarla Marmara'daki müsilajı ve kirliliği hat hat takip ediyoruz.</p>
       <div class="d-flex gap-2 flex-wrap">
         <a href="/galeri" class="btn vg-btn-sand">Gözlemleri gör</a>
-        <% if (locals.role) { %>
+        <% if (locals.role === "Gözlemci" || locals.role === "Admin") { %>
           <a href="/gozlem/yukle" class="btn vg-btn-ghost">Gözlem yükle</a>
-        <% } else { %>
+        <% } else if (!locals.role) { %>
           <a href="/sayfa/nasil-gozlemci-olunur" class="btn vg-btn-ghost">Nasıl gözlemci olunur?</a>
         <% } %>
       </div>

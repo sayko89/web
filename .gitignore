@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 *.sqlite
 data/.demo-haberler-eklendi
+data/config.local.js
+public/images/fotogaleri/*
+!public/images/fotogaleri/bogazda-sehir-hatti-vapuru.jpg

@@ -172,13 +172,20 @@ Menu.belongsTo(Menu, { as: "parent", foreignKey: "parentId" });
 // ---------------- 8) VERİTABANINI HAZIRLA VE SUNUCUYU BAŞLAT ----------------
 // await sadece async fonksiyon içinde kullanılabilir → kendini hemen çağıran async fonksiyon
 (async () => {
-  // Modellere bakarak tabloları oluşturur; model değiştiyse tabloyu günceller (alter).
-  await db.sync({ alter: true });
-  // await db.sync({ force: true }); // ← tüm tabloları silip baştan kurar (veriler gider!)
+  try {
+    // Modellere bakarak tabloları oluşturur; model değiştiyse tabloyu günceller (alter).
+    await db.sync({ alter: true });
+    // await db.sync({ force: true }); // ← tüm tabloları silip baştan kurar (veriler gider!)
 
-  await dummyData(); // tablolar boşsa ilk verileri ekle
+    await dummyData(); // tablolar boşsa ilk verileri ekle
 
-  app.listen(3000, () => {
-    console.log("Sunucu çalışıyor → http://localhost:3000");
-  });
+    const port = process.env.PORT || 3000; // PORT verilmediyse 3000
+    app.listen(port, () => {
+      console.log("Sunucu çalışıyor → http://localhost:" + port);
+    });
+  } catch (err) {
+    // Veritabanına ulaşılamazsa uzun hata dökümü yerine kısa mesaj yaz ve dur
+    console.error("Sunucu başlatılamadı:", err.message);
+    process.exit(1);
+  }
 })();

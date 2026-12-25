@@ -206,3 +206,6 @@ h1, h2, h3, .vg-page-title { font-family: var(--vg-display); letter-spacing: .01
 
 /* Sayfalama (partials/pagination.ejs) — tabela renkleri */
 .pagination { --bs-pagination-color: var(--vg-navy); --bs-pagination-active-bg: var(--vg-navy); --bs-pagination-active-border-color: var(--vg-navy); --bs-pagination-hover-color: var(--vg-sea-dark); --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(47,127,122,.35); font-family: var(--vg-display); font-weight: 600; }
+
+/* Üst menü: giriş yapınca yazılar iki satıra bölünmesin */
+.vg-nav .nav-link, .vg-nav .btn, .vg-nav .navbar-text { white-space: nowrap; }

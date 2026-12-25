@@ -74,6 +74,9 @@ exports.newsList = async (req, res, next) => {
       limit: size,
       offset: page * size
     });
+    const sonSayfa = Math.max(1, Math.ceil(count / size));
+    if (page + 1 > sonSayfa) return res.redirect("/haberler?page=" + sonSayfa); // ?page=99 → son sayfaya git
+
     res.render("user/news-list", {
       title: "Haberler",
       news: rows,

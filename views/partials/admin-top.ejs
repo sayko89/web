@@ -21,19 +21,22 @@
 <body class="vg-admin">
 <div class="d-flex">
   <%# Sol menü: currentPath ile o anki sayfanın linki "active" yapılır %>
+  <%# Adresin 4. parçası bölümü verir: /admin/edit/anc/5 → "anc". list/users ile add/user aynı bölüm sayılsın diye "users" → "user" %>
+  <% const bolum = (currentPath.split("/")[3] || "").replace("users", "user");
+     const aktif = ad => bolum === ad ? "active" : ""; %>
   <aside class="vg-sidebar">
     <a href="/admin" class="vg-sidebar-brand"><svg class="vg-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6.5 18.5c2.4-2.2 4.4-2.2 6.4 0s4.4 2.2 6.4 0 4-2.2 6.2 0" fill="none" stroke="#d8c79a" stroke-width="2.6" stroke-linecap="round"/></svg> Vapurgöz <small>yönetim</small></a>
     <nav class="nav flex-column">
-      <a class="nav-link <%= currentPath === '/admin' || currentPath === '/' ? 'active' : '' %>" href="/admin"><i class="bi bi-speedometer2"></i> Panel</a>
+      <a class="nav-link <%= !bolum ? 'active' : '' %>" href="/admin"><i class="bi bi-speedometer2"></i> Panel</a>
       <div class="vg-sidebar-label">İçerik</div>
-      <a class="nav-link" href="/admin/list/anc"><i class="bi bi-newspaper"></i> Haberler</a>
-      <a class="nav-link" href="/admin/list/photo"><i class="bi bi-images"></i> Fotoğraflar</a>
-      <a class="nav-link" href="/admin/list/line"><i class="bi bi-signpost-split"></i> Vapur Hatları</a>
+      <a class="nav-link <%= aktif("anc") %>" href="/admin/list/anc"><i class="bi bi-newspaper"></i> Haberler</a>
+      <a class="nav-link <%= aktif("photo") %>" href="/admin/list/photo"><i class="bi bi-images"></i> Fotoğraflar</a>
+      <a class="nav-link <%= aktif("line") %>" href="/admin/list/line"><i class="bi bi-signpost-split"></i> Vapur Hatları</a>
       <%# Menü ve kullanıcı yönetimi sadece Admin'e görünür (Editör göremez; adresleri de isAdmin ile korunuyor) %>
       <% if (isAdmin) { %>
       <div class="vg-sidebar-label">Yönetim</div>
-      <a class="nav-link" href="/admin/list/menu"><i class="bi bi-diagram-3"></i> Menüler</a>
-      <a class="nav-link" href="/admin/list/users"><i class="bi bi-people"></i> Kullanıcılar</a>
+      <a class="nav-link <%= aktif("menu") %>" href="/admin/list/menu"><i class="bi bi-diagram-3"></i> Menüler</a>
+      <a class="nav-link <%= aktif("user") %>" href="/admin/list/users"><i class="bi bi-people"></i> Kullanıcılar</a>
       <% } %>
       <div class="vg-sidebar-label">Site</div>
       <a class="nav-link" href="/" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Siteyi görüntüle</a>

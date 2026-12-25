@@ -6,7 +6,7 @@
 //
 // Gözlemci de giriş yapabilir ama admin paneline giremez.
 // req.session.role değeri girişte usercategories tablosundan gelir (controller/auth.js).
-// routes/admin.js'in en başında: router.use(isAuth, isAdmin)
+// routes/admin.js: panelin geneli router.use(isAuth, isPanel), kullanıcı ve menü adreslerinde ayrıca isAdmin
 // ============================================================
 
 // Yetkilendirme aşağıdaki if satırında yapılır.

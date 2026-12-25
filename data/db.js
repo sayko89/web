@@ -12,8 +12,18 @@
 //   - index.js              → db.sync() ile tabloları oluşturmak için
 // ============================================================
 
+const fs = require("fs");
+const path = require("path");
 const { Sequelize } = require("sequelize"); // npm install sequelize mysql2
-const config = require("./config");
+const config = { ...require("./config") };
+
+// Gerçek şifre GitHub'a gitmesin diye data/config.local.js dosyasına yazılabilir (.gitignore'da).
+// Dosya varsa içindeki değerler config.js'tekilerin yerine geçer; yoksa sadece config.js kullanılır.
+if (fs.existsSync(path.join(__dirname, "config.local.js"))) {
+  Object.assign(config, require("./config.local"));
+}
+// Testler gerçek verilere dokunmasın diye ayrı bir veritabanı adı verir (test/site.test.js)
+if (process.env.DB_NAME) config.database = process.env.DB_NAME;
 
 // new Sequelize(veritabanıAdı, kullanıcı, şifre, { ayarlar })
 const db = new Sequelize(config.database, config.user, config.password, {

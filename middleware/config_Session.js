@@ -24,7 +24,8 @@ const configSession = session({
   resave: false,            // oturum değişmediyse tekrar kaydetme
   saveUninitialized: false, // içine hiçbir şey yazılmamış boş oturumları kaydetme
   cookie: {
-    maxAge: 1000 * 60 * 60 * 24 // cookie 24 saat sonra silinir (ms cinsinden)
+    maxAge: 1000 * 60 * 60 * 24, // cookie 24 saat sonra silinir (ms cinsinden)
+    sameSite: "lax"              // başka sitelerin arka planda gönderdiği isteklere cookie eklenmez
   },
   store: new SequelizeStore({ db: db }) // oturumları veritabanında sakla
 });
